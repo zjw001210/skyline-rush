@@ -159,13 +159,7 @@ $('speedRest').oninput=()=>{run.factor=Number($('speedRest').value);profile.spee
 document.querySelectorAll('.close,.closeIt').forEach(e=>e.onclick=closePanel);
 $('veil').onclick=e=>{if(e.target===$('veil')&&state==='home')setPanel()};
 updateAudio();modeLabel();
-// Mouse down also fires when the secondary button joins a held primary button.
-game.addEventListener('mousedown',ev=>{
- if(state==='play' && ev.button===2){
-  ev.preventDefault();
-  dash();
- }
-});
+bindMouseDash(game,()=>state==='play',dash);
 game.addEventListener('pointerdown',ev=>{
  if(ev.button!==0)return;
  const btn=ev.target.closest('button');
@@ -210,7 +204,7 @@ document.addEventListener('keydown',e=>{
  if(state==='play'){
   if(pauseKeys.includes(k))pause();
   else if(keys.includes(k))jump();
-  else if(k==='KeyD')dash()
+  else if(k==='KeyD'||k==='ArrowRight')dash()
  }else if(state==='pause'){
   if(pauseKeys.includes(k)||k==='Space'||k==='Enter')resume()
  }else if(state==='over'){
@@ -236,7 +230,6 @@ addEventListener('resize',()=>{
   if(portrait!==before)pause()
  })
 });
-game.addEventListener('contextmenu',e=>e.preventDefault());
 function frame(t){
  const staticKey=state+'-'+modal+'-'+chosen+'-'+profile.skin+'-'+profile.mode+'-'+W+'-'+H;
  const frozen=state==='pause'||state==='over'||(state==='home'&&still);

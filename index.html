@@ -245,7 +245,7 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 </head>
 <body>
 <main id="game" aria-label="天际疾跑">
-<canvas id="world" aria-label="城市屋顶跑酷，空格或轻触跳跃，鼠标右键或 D 冲刺，Shift 射击，每发消耗本局一枚金币"></canvas>
+<canvas id="world" aria-label="城市屋顶跑酷，空格或轻触跳跃，鼠标右键、右方向键或 D 冲刺，Shift 射击，每发消耗本局一枚金币"></canvas>
 <div id="top">
   <div class="stats lobby">
     <div class="stat" aria-label="最佳积分"><svg data-icon="trophy"></svg><span class="label">最佳</span><canvas class="num" id="best"></canvas><span class="unit">分</span></div>
@@ -270,7 +270,7 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 <div id="guide" class="lobby">
  <span class="hotkey onlyDesktop"><span class="key">空格</span>跳跃</span>
  <span class="hotkey onlyDesktop"><span class="key">空格 ×2</span>二段跳</span>
- <span class="hotkey onlyDesktop"><span class="key">右键 / D</span>冲刺</span>
+ <span class="hotkey onlyDesktop"><span class="key">右键 / → / D</span>冲刺</span>
  <span class="hotkey onlyDesktop"><span class="key">Shift</span>射击</span>
  <span class="touchTip onlyTouch"><svg data-icon="tap"></svg>轻触跳跃</span>
  <span class="touchTip onlyTouch touchDouble"><svg data-icon="double"></svg>再点二段跳</span>
@@ -278,7 +278,7 @@ svg{shape-rendering:crispEdges;fill:currentColor}
  <span class="touchTip onlyTouch"><svg data-icon="shoot"></svg>射击</span>
 </div>
 <div id="notice" role="status" class="chip live"></div>
-<button id="dash" class="chip live" aria-label="冲刺" aria-keyshortcuts="D" title="鼠标右键或 D 冲刺"><svg data-icon="dash"></svg><span>冲刺</span></button>
+<button id="dash" class="chip live" aria-label="冲刺" aria-keyshortcuts="D ArrowRight" title="鼠标右键、→ 或 D 冲刺"><svg data-icon="dash"></svg><span>冲刺</span></button>
 <div id="attackControls" class="live">
  <button id="shoot" class="chip" aria-label="射击" aria-keyshortcuts="Shift" title="Shift 射击，长按连发，每发 1 金币"><svg data-icon="shoot"></svg><span>射击</span><small class="shotCount" id="shotCount">0 发</small></button>
  <button id="jump" class="chip live onlyTouch" aria-label="跳跃"><svg data-icon="double"></svg>跳跃</button>
@@ -290,7 +290,7 @@ svg{shape-rendering:crispEdges;fill:currentColor}
   <h1>怎么玩</h1>
   <div class="how">
    <b>跳跃</b><span>轻触或按空格，跟着金币跳过缺口和路障。空中还能再跳一次。</span>
-   <b>冲刺</b><span>点击鼠标右键、按 D，或点左下角冲刺键，短暂无敌，可击败怪物。</span>
+   <b>冲刺</b><span>鼠标右键、→ 或 D 都可冲刺。Mac 也可按住 Control 单击，手机点左下角。</span>
    <b>射击</b><span>按 Shift 或点射击键，长按连发。每发花本局 1 枚金币，跳起可射中空中怪物。剩余金币可用于换装。</span>
    <b>踩踏</b><span>落到怪物头上可以反弹。随机怪群会巡逻、追击、弹射和俯冲，留意蓄力预警。</span>
    <b>积分</b><span>跑动距离 × 难度倍率 × 当前速度。暂停时可以调速，仅影响之后的积分。</span>
@@ -1673,6 +1673,57 @@ function drawRun(){
  if(r.stageFade&&!still)box(ctx,0,0,W,H,'rgba(255,210,240,'+r.stageFade*.52+')')
 }
 
+function bindMouseDash(surface, isPlaying, requestDash) {
+ let heldButton = null;
+ let lastDown = -Infinity;
+ let lastRelease = -Infinity;
+ let lastMenu = -Infinity;
+ let pointerType = 'mouse';
+ const eventTail = 250;
+
+ function down(event) {
+  if (event.pointerType) pointerType = event.pointerType;
+  if (event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents) return;
+  const secondary = event.button === 2 || (event.button === 0 && event.ctrlKey);
+  if (!secondary || !isPlaying()) return;
+  event.preventDefault();
+  event.stopImmediatePropagation(); // A Mac Control-click can arrive as a primary click.
+  const now = performance.now();
+  if (event.type === 'mousedown' && heldButton !== null && now - lastDown < eventTail) return;
+  pointerType = 'mouse';
+  heldButton = event.button;
+  lastDown = now;
+  if (now - lastMenu > eventTail) requestDash();
+ }
+
+ function up(event) {
+  if (heldButton === null || (heldButton !== event.button && event.buttons !== 0)) return;
+  heldButton = null;
+  lastRelease = performance.now();
+  lastMenu = -Infinity;
+ }
+
+ function menu(event) {
+  event.preventDefault();
+  if (!isPlaying() || event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents) return;
+  if (!event.pointerType && pointerType === 'touch') return;
+  const now = performance.now();
+  if (heldButton === null && now - lastRelease > eventTail && now - lastMenu > eventTail) {
+   lastMenu = now;
+   requestDash();
+  }
+ }
+
+ function reset() { heldButton = null; lastDown = lastRelease = lastMenu = -Infinity; }
+ surface.addEventListener('pointerdown', down, {capture:true, passive:false});
+ surface.addEventListener('mousedown', down, {capture:true, passive:false});
+ surface.addEventListener('contextmenu', menu, {capture:true, passive:false});
+ window.addEventListener('pointerup', up, true);
+ window.addEventListener('mouseup', up, true);
+ window.addEventListener('pointercancel', reset, true);
+ window.addEventListener('blur', reset);
+}
+
 let chosen=profile.skin;
 let pendingMode=profile.mode,pendingSpeed=profile.speed,levelsBack='';
 const keys=['Space','ArrowUp','KeyW'],pauseKeys=['Escape','KeyP'];
@@ -1834,13 +1885,7 @@ $('speedRest').oninput=()=>{run.factor=Number($('speedRest').value);profile.spee
 document.querySelectorAll('.close,.closeIt').forEach(e=>e.onclick=closePanel);
 $('veil').onclick=e=>{if(e.target===$('veil')&&state==='home')setPanel()};
 updateAudio();modeLabel();
-// Mouse down also fires when the secondary button joins a held primary button.
-game.addEventListener('mousedown',ev=>{
- if(state==='play' && ev.button===2){
-  ev.preventDefault();
-  dash();
- }
-});
+bindMouseDash(game,()=>state==='play',dash);
 game.addEventListener('pointerdown',ev=>{
  if(ev.button!==0)return;
  const btn=ev.target.closest('button');
@@ -1885,7 +1930,7 @@ document.addEventListener('keydown',e=>{
  if(state==='play'){
   if(pauseKeys.includes(k))pause();
   else if(keys.includes(k))jump();
-  else if(k==='KeyD')dash()
+  else if(k==='KeyD'||k==='ArrowRight')dash()
  }else if(state==='pause'){
   if(pauseKeys.includes(k)||k==='Space'||k==='Enter')resume()
  }else if(state==='over'){
@@ -1911,7 +1956,6 @@ addEventListener('resize',()=>{
   if(portrait!==before)pause()
  })
 });
-game.addEventListener('contextmenu',e=>e.preventDefault());
 function frame(t){
  const staticKey=state+'-'+modal+'-'+chosen+'-'+profile.skin+'-'+profile.mode+'-'+W+'-'+H;
  const frozen=state==='pause'||state==='over'||(state==='home'&&still);
