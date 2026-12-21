@@ -1718,12 +1718,13 @@ game.addEventListener('pointerdown',ev=>{
  if(state==='play'){
   if(btn&&btn.id!=='jump'&&btn.id!=='dash')return;
   ev.preventDefault();
-  if(btn&&btn.id==='dash')dash();else jump();drawRun()
+  if(btn&&btn.id==='dash')dash();else jump()
  }else if(profile.audio&&btn)sound.unlock()
 },{passive:false});
 for(let key of ['jump','dash'])$(key).onclick=ev=>{if(ev.detail===0)(key==='jump'?jump:dash)()};
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.target instanceof HTMLInputElement && e.target.type==='range' && e.code!=='Escape')return;
  let k=e.code;
  if(![...keys,...pauseKeys,'Enter','KeyM','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','KeyX'].includes(k))return;
  if((k==='Space'||k==='Enter')&&document.activeElement?.matches('button:focus-visible')&&state!=='play')return;
@@ -1738,8 +1739,8 @@ document.addEventListener('keydown',e=>{
  }
  if(state==='play'){
   if(pauseKeys.includes(k))pause();
-  else if(keys.includes(k)){jump();drawRun()}
-  else if(k==='ShiftLeft'||k==='ShiftRight'||k==='KeyX'){dash();drawRun()}
+  else if(keys.includes(k))jump();
+  else if(k==='ShiftLeft'||k==='ShiftRight'||k==='KeyX')dash()
  }else if(state==='pause'){
   if(pauseKeys.includes(k)||k==='Space'||k==='Enter')resume()
  }else if(state==='over'){
