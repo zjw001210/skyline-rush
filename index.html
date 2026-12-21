@@ -245,7 +245,7 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 </head>
 <body>
 <main id="game" aria-label="天际疾跑">
-<canvas id="world" aria-label="城市屋顶跑酷，空格或轻触跳跃，Shift 冲刺，J 射击，每发消耗本局一枚金币"></canvas>
+<canvas id="world" aria-label="城市屋顶跑酷，空格或轻触跳跃，鼠标右键或 D 冲刺，Shift 射击，每发消耗本局一枚金币"></canvas>
 <div id="top">
   <div class="stats lobby">
     <div class="stat" aria-label="最佳积分"><svg data-icon="trophy"></svg><span class="label">最佳</span><canvas class="num" id="best"></canvas><span class="unit">分</span></div>
@@ -270,17 +270,17 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 <div id="guide" class="lobby">
  <span class="hotkey onlyDesktop"><span class="key">空格</span>跳跃</span>
  <span class="hotkey onlyDesktop"><span class="key">空格 ×2</span>二段跳</span>
- <span class="hotkey onlyDesktop"><span class="key">Shift</span>冲刺</span>
- <span class="hotkey onlyDesktop"><span class="key">J</span>射击</span>
+ <span class="hotkey onlyDesktop"><span class="key">右键 / D</span>冲刺</span>
+ <span class="hotkey onlyDesktop"><span class="key">Shift</span>射击</span>
  <span class="touchTip onlyTouch"><svg data-icon="tap"></svg>轻触跳跃</span>
  <span class="touchTip onlyTouch touchDouble"><svg data-icon="double"></svg>再点二段跳</span>
  <span class="touchTip onlyTouch"><svg data-icon="dash"></svg>冲刺</span>
  <span class="touchTip onlyTouch"><svg data-icon="shoot"></svg>射击</span>
 </div>
 <div id="notice" role="status" class="chip live"></div>
-<button id="dash" class="chip live" aria-label="冲刺"><svg data-icon="dash"></svg><span>冲刺</span></button>
+<button id="dash" class="chip live" aria-label="冲刺" aria-keyshortcuts="D" title="鼠标右键或 D 冲刺"><svg data-icon="dash"></svg><span>冲刺</span></button>
 <div id="attackControls" class="live">
- <button id="shoot" class="chip" aria-label="射击" title="J 射击，长按连发，每发 1 金币"><svg data-icon="shoot"></svg><span>射击</span><small class="shotCount" id="shotCount">0 发</small></button>
+ <button id="shoot" class="chip" aria-label="射击" aria-keyshortcuts="Shift" title="Shift 射击，长按连发，每发 1 金币"><svg data-icon="shoot"></svg><span>射击</span><small class="shotCount" id="shotCount">0 发</small></button>
  <button id="jump" class="chip live onlyTouch" aria-label="跳跃"><svg data-icon="double"></svg>跳跃</button>
 </div>
 <div id="playHint" class="live"></div>
@@ -290,8 +290,8 @@ svg{shape-rendering:crispEdges;fill:currentColor}
   <h1>怎么玩</h1>
   <div class="how">
    <b>跳跃</b><span>轻触或按空格，跟着金币跳过缺口和路障。空中还能再跳一次。</span>
-   <b>冲刺</b><span>点左下角或按 Shift，短暂无敌，可击败怪物。各难度有独立的冷却时间。</span>
-   <b>射击</b><span>按 J 或点射击键，长按连发。每发花本局 1 枚金币，跳起可射中空中怪物。剩余金币可用于换装。</span>
+   <b>冲刺</b><span>点击鼠标右键、按 D，或点左下角冲刺键，短暂无敌，可击败怪物。</span>
+   <b>射击</b><span>按 Shift 或点射击键，长按连发。每发花本局 1 枚金币，跳起可射中空中怪物。剩余金币可用于换装。</span>
    <b>踩踏</b><span>落到怪物头上可以反弹。随机怪群会巡逻、追击、弹射和俯冲，留意蓄力预警。</span>
    <b>积分</b><span>跑动距离 × 难度倍率 × 当前速度。暂停时可以调速，仅影响之后的积分。</span>
    <b>闪电模式</b><span>金币攒满能量条后，自动开启短暂无敌并吸金。各难度分别计分。</span>
@@ -1747,7 +1747,7 @@ function statusBar(){
  }
  $('charge').style.width=(100*(r.fever?r.fever/r.config.fever:r.energy/r.config.goal))+'%';
  $('charge').style.backgroundColor=r.fever?'#fff6a3':'#ffdb3c';
- const btn=$('dash'),label=r.cool? (ceil(r.cool*10)/10).toFixed(1)+'s':touch.matches?'冲刺':'Shift 冲刺';
+ const btn=$('dash'),label=r.cool? (ceil(r.cool*10)/10).toFixed(1)+'s':touch.matches?'冲刺':'D 冲刺';
  if(btn.lastElementChild.textContent!==label)btn.lastElementChild.textContent=label;
  btn.classList.toggle('cool',r.cool>0);
  if(!r.note)$('notice').style.opacity=0;
@@ -1834,6 +1834,13 @@ $('speedRest').oninput=()=>{run.factor=Number($('speedRest').value);profile.spee
 document.querySelectorAll('.close,.closeIt').forEach(e=>e.onclick=closePanel);
 $('veil').onclick=e=>{if(e.target===$('veil')&&state==='home')setPanel()};
 updateAudio();modeLabel();
+// Mouse down also fires when the secondary button joins a held primary button.
+game.addEventListener('mousedown',ev=>{
+ if(state==='play' && ev.button===2){
+  ev.preventDefault();
+  dash();
+ }
+});
 game.addEventListener('pointerdown',ev=>{
  if(ev.button!==0)return;
  const btn=ev.target.closest('button');
@@ -1851,18 +1858,20 @@ $('shoot').onclick=ev=>{if(state==='play'&&ev.detail===0){pressFire('activate');
 for(const name of ['pointerup','pointercancel','lostpointercapture']){
  $('shoot').addEventListener(name,ev=>releaseFire(ev.pointerId));
 }
-document.addEventListener('keyup',e=>{if(e.code==='KeyJ')releaseFire('keyboard')});
+document.addEventListener('keyup',e=>{
+ if(e.key==='Shift')releaseFire(e.code||e.key);
+});
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.target instanceof HTMLInputElement && e.target.type==='range' && e.code!=='Escape')return;
  let k=e.code;
- if(k==='KeyJ'&&state==='play'){
+ if(e.key==='Shift'&&state==='play'){
   e.preventDefault();
-  if(!e.repeat)pressFire('keyboard');
+  if(!e.repeat)pressFire(k||e.key);
   return;
  }
  if(e.target===$('shoot')&&(k==='Enter'||k==='Space'))return;
- if(![...keys,...pauseKeys,'Enter','KeyM','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','KeyX'].includes(k))return;
+ if(![...keys,...pauseKeys,'Enter','KeyM','KeyD','ArrowLeft','ArrowRight'].includes(k))return;
  if((k==='Space'||k==='Enter')&&document.activeElement?.matches('button:focus-visible')&&state!=='play')return;
  e.preventDefault();if(e.repeat)return;
  if(k==='KeyM'){switchAudio();return}
@@ -1876,7 +1885,7 @@ document.addEventListener('keydown',e=>{
  if(state==='play'){
   if(pauseKeys.includes(k))pause();
   else if(keys.includes(k))jump();
-  else if(k==='ShiftLeft'||k==='ShiftRight'||k==='KeyX')dash()
+  else if(k==='KeyD')dash()
  }else if(state==='pause'){
   if(pauseKeys.includes(k)||k==='Space'||k==='Enter')resume()
  }else if(state==='over'){

@@ -72,7 +72,7 @@ function statusBar(){
  }
  $('charge').style.width=(100*(r.fever?r.fever/r.config.fever:r.energy/r.config.goal))+'%';
  $('charge').style.backgroundColor=r.fever?'#fff6a3':'#ffdb3c';
- const btn=$('dash'),label=r.cool? (ceil(r.cool*10)/10).toFixed(1)+'s':touch.matches?'冲刺':'Shift 冲刺';
+ const btn=$('dash'),label=r.cool? (ceil(r.cool*10)/10).toFixed(1)+'s':touch.matches?'冲刺':'D 冲刺';
  if(btn.lastElementChild.textContent!==label)btn.lastElementChild.textContent=label;
  btn.classList.toggle('cool',r.cool>0);
  if(!r.note)$('notice').style.opacity=0;
@@ -159,6 +159,13 @@ $('speedRest').oninput=()=>{run.factor=Number($('speedRest').value);profile.spee
 document.querySelectorAll('.close,.closeIt').forEach(e=>e.onclick=closePanel);
 $('veil').onclick=e=>{if(e.target===$('veil')&&state==='home')setPanel()};
 updateAudio();modeLabel();
+// Mouse down also fires when the secondary button joins a held primary button.
+game.addEventListener('mousedown',ev=>{
+ if(state==='play' && ev.button===2){
+  ev.preventDefault();
+  dash();
+ }
+});
 game.addEventListener('pointerdown',ev=>{
  if(ev.button!==0)return;
  const btn=ev.target.closest('button');
@@ -176,18 +183,20 @@ $('shoot').onclick=ev=>{if(state==='play'&&ev.detail===0){pressFire('activate');
 for(const name of ['pointerup','pointercancel','lostpointercapture']){
  $('shoot').addEventListener(name,ev=>releaseFire(ev.pointerId));
 }
-document.addEventListener('keyup',e=>{if(e.code==='KeyJ')releaseFire('keyboard')});
+document.addEventListener('keyup',e=>{
+ if(e.key==='Shift')releaseFire(e.code||e.key);
+});
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.target instanceof HTMLInputElement && e.target.type==='range' && e.code!=='Escape')return;
  let k=e.code;
- if(k==='KeyJ'&&state==='play'){
+ if(e.key==='Shift'&&state==='play'){
   e.preventDefault();
-  if(!e.repeat)pressFire('keyboard');
+  if(!e.repeat)pressFire(k||e.key);
   return;
  }
  if(e.target===$('shoot')&&(k==='Enter'||k==='Space'))return;
- if(![...keys,...pauseKeys,'Enter','KeyM','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','KeyX'].includes(k))return;
+ if(![...keys,...pauseKeys,'Enter','KeyM','KeyD','ArrowLeft','ArrowRight'].includes(k))return;
  if((k==='Space'||k==='Enter')&&document.activeElement?.matches('button:focus-visible')&&state!=='play')return;
  e.preventDefault();if(e.repeat)return;
  if(k==='KeyM'){switchAudio();return}
@@ -201,7 +210,7 @@ document.addEventListener('keydown',e=>{
  if(state==='play'){
   if(pauseKeys.includes(k))pause();
   else if(keys.includes(k))jump();
-  else if(k==='ShiftLeft'||k==='ShiftRight'||k==='KeyX')dash()
+  else if(k==='KeyD')dash()
  }else if(state==='pause'){
   if(pauseKeys.includes(k)||k==='Space'||k==='Enter')resume()
  }else if(state==='over'){
