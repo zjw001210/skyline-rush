@@ -9,10 +9,10 @@ const rng=seed=>()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
 let profile={mode:1,speed:1,records:[0,0,0,0],scores:[0,0,0,0],coins:0},run,state='play',scene=0,W=300,X=67;
 const still=true,sound={play(){}},$=()=>({style:{}}),save=()=>{},buildSky=()=>{},buildCity=()=>{},finish=()=>{state='over'};
 `;
-const src=['difficulty','terrain','engine'].map(f=>fs.readFileSync(path.join(__dirname,'../src',f),'utf8')).join('\n');
+const src=['difficulty','terrain','shooting','engine'].map(f=>fs.readFileSync(path.join(__dirname,'../src',f),'utf8')).join('\n');
 vm.runInContext(boot+src+`
 function reset(mode=1,seed=42){profile.mode=mode;state='play';run=newRun();run.rand=rng(seed);return run}
-this.api={reset,tick,jump,dash,createMonster,moveMonster,defeat,pickup,difficulties,monsterKinds,pace,groundAt,
+this.api={reset,tick,jump,dash,createMonster,moveMonster,defeat,pickup,difficulties,monsterKinds,pace,groundAt,fireShot,pressFire,releaseFire,advancePlayerShots,
  get state(){return state},get run(){return run},get profile(){return profile},
  viewport(w){W=w;X=min(w*.225,135)},
  single(mode,kind){const r=reset(mode);r.next=1e9;r.terrain=[{l:-1e9,u:1e9,a:0,b:0}];r.terrainEnd=1e9;r.pickups=[];r.traps=[];r.holes=[];r.bridges=[];r.monsters=[createMonster(kind,r.config.base*2,r)];return r}
@@ -20,6 +20,55 @@ this.api={reset,tick,jump,dash,createMonster,moveMonster,defeat,pickup,difficult
 const api=sandbox.api;
 let checks=0;
 function check(c,msg){assert(c,msg);checks++}
+function practiceRange() {
+ const run=api.single(1,'patrol');
+ run.monsters=[];
+ api.profile.coins=20;
+ return run;
+}
+{
+ const r=practiceRange();
+ api.pressFire('J');
+ check(r.playerShots.length===0 && api.profile.coins===20 && r.fireInputs.size===0,'No ammo from prior runs');
+ api.pickup({kind:'coin',x:0,y:18});api.pressFire('J');
+ check(r.shotsFired===1 && r.coins===0 && api.profile.coins===20,'One pickup pays exactly one round');
+ api.pressFire('J');api.tick(1/120);
+ check(r.playerShots.length===1 && r.coins===0 && r.energy===1,'Dry fire costs nothing and preserves lightning charge');
+ api.pickup({kind:'coin',x:0,y:18});
+ for(let i=0;i<160;i++)api.tick(1/120);
+ check(r.coins===1 && r.playerShots.length===0 && r.shotsFired===1,'Empty trigger stops until a new press and missed shots expire');
+}
+{
+ const r=practiceRange();
+ for(let i=0;i<5;i++)api.pickup({kind:'coin',x:0,y:18});
+ api.pressFire(7);api.pressFire(7);
+ for(let i=0;i<68;i++)api.tick(1/120);
+ check(r.shotsFired===3 && r.coins===2 && api.profile.coins===22,'Held trigger charges once per shot');
+ api.releaseFire(7);
+ for(let i=0;i<100;i++)api.tick(1/120);
+ check(r.shotsFired===3,'Releasing stops automatic fire');
+}
+for(const kind of api.monsterKinds){
+ const r=practiceRange();api.pickup({kind:'coin',x:0,y:18});
+ const front=api.createMonster(kind,55,r),rear=api.createMonster('patrol',67,r);
+ front.h=kind==='flyer'?50:0;r.h=front.h;
+ rear.h=front.h;r.monsters=[rear,front];
+ api.fireShot();api.advancePlayerShots(r,.2,0);
+ check(front.dead && !rear.dead && r.kills===1 && r.playerShots.length===0,'Only the first target is hit: '+kind);
+ check(r.coins===0 && api.profile.coins===20 && r.score===0,'Projectile kill cannot fund a new shot');
+}
+{
+ const r=practiceRange(),flier=api.createMonster('flyer',50,r);
+ flier.h=60;r.monsters=[flier];api.pickup({kind:'coin',x:0,y:18});api.fireShot();api.advancePlayerShots(r,.2,0);
+ check(!flier.dead && r.playerShots.length===1,'A ground shot misses a high flier');
+}
+for(const obstruction of ['crate','roof']){
+ const r=practiceRange(),enemy=api.createMonster('patrol',65,r);r.monsters=[enemy];
+ if(obstruction==='crate')r.traps.push({kind:'crate',x:40});
+ else r.terrain=[{l:0,u:40,a:0,b:0},{l:40,u:120,a:30,b:30}];
+ api.pickup({kind:'coin',x:0,y:18});api.fireShot();api.advancePlayerShots(r,.22,0);
+ check(!enemy.dead && r.playerShots.length===0 && r.coins===0,'A solid '+obstruction+' blocks the shot');
+}
 for(let mode=0;mode<4;mode++){
  const r=api.reset(mode);
  check(r.hp===api.difficulties[mode].hp,'Initial HP');

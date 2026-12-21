@@ -1,0 +1,80 @@
+const fireInterval = 0.26;
+const shotSpeed = 350; // Forward speed relative to the runner.
+
+function fireShot() {
+ if (state !== 'play' || run.fireDelay > 0 || run.coins < 1 || profile.coins < 1) return false;
+ run.coins--;
+ profile.coins--;
+ run.shotsFired++;
+ run.fireDelay = fireInterval;
+ const x = run.d + 12, y = run.h + 15;
+ run.playerShots.push({ x, y, remaining: 1.1 });
+ if (run.coins === 0) run.fireInputs.clear();
+ burst(x, y, '#72ffe0', 4, 32);
+ sound.play('shoot');
+ save();
+ return true;
+}
+
+function pressFire(source) {
+ if (state !== 'play' || run.fireInputs.has(source)) return;
+ if (run.coins < 1) {
+  tell('先捡一枚金币', .65, '#ffdf79');
+  return;
+ }
+ run.fireInputs.add(source);
+ fireShot();
+}
+
+function releaseFire(source) {
+ if (run) run.fireInputs.delete(source);
+}
+
+// Each shot stops at the nearest solid surface or monster on its swept path.
+function advancePlayerShots(r, dt, runnerTravel) {
+ if (!r.playerShots.length) return;
+ r.playerShots = r.playerShots.filter(shot => {
+  const end = shot.x + runnerTravel + shotSpeed * dt;
+  let impact = Infinity, target = null;
+  for (const enemy of r.monsters) {
+   if (enemy.dead || shot.y < enemy.h - 1 || shot.y > enemy.h + enemy.height + 1) continue;
+   if (enemy.x + enemy.w < shot.x) continue;
+   const contact = max(shot.x, enemy.x - enemy.w);
+   if (contact <= end && contact < impact) { impact = contact; target = enemy; }
+  }
+  for (const trap of r.traps) {
+   if (trap.kind !== 'crate' || trap.spent || trap.x + 11 < shot.x) continue;
+   const roof = groundAt(r, trap.x), contact = max(shot.x, trap.x - 11);
+   if (shot.y >= roof && shot.y <= roof + (trap.high ? 38 : 24) && contact <= end && contact <= impact) {
+    impact = contact; target = null;
+   }
+  }
+  // Physics ticks cap the sweep length. Include the last point even for very short ticks.
+  const limit = min(end, impact);
+  for (let x = shot.x; ; x = min(x + 1, limit)) {
+   if (shot.y <= groundAt(r, x) && !r.holes.some(hole => x > hole.left && x < hole.right)) {
+    impact = x; target = null; break;
+   }
+   if (x >= limit) break;
+  }
+  if (impact !== Infinity) {
+   if (target) defeat(target, false, false);
+   else burst(impact, shot.y, '#9affeb', 4, 24);
+   return false;
+  }
+  shot.x = end;
+  shot.remaining -= dt;
+  return shot.remaining > 0;
+ });
+}
+
+function drawPlayerShots(r, screenX) {
+ for (const shot of r.playerShots) {
+  const x = screenX(shot.x), y = round(F - shot.y);
+  if (x < -16 || x > W + 16) continue;
+  glow(ctx, x, y, 8, '#4effd097');
+  box(ctx, x - 14, y - 1, 8, 2, '#32bcb7');
+  box(ctx, x - 7, y - 2, 8, 4, '#69ffe3');
+  box(ctx, x - 4, y - 1, 6, 2, '#fffee6');
+ }
+}

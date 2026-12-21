@@ -16,6 +16,7 @@ function glow(c,x,y,r,color){
 }
 function grad(c,y,h,stops){let g=c.createLinearGradient(0,y,0,y+h);for(const [k,v] of stops)g.addColorStop(k,v);return g}
 const icons={
+ shoot:[23,14,'M1 6h7v2H1zm4-4h5v2H5zm0 8h5v2H5zM11 4h7v1h2v1h2v2h-2v1h-2v1h-7z'],
  trophy:[20,17,'<path fill="#e87e24" d="M4 1h12v2h4v6h-2v2h-4v1h-2v2h3v3H5v-3h3v-2H6v-1H2V9H0V3h4z"/><path fill="#ffdb41" fill-rule="evenodd" d="M4 0h12v2h4v6h-2v2h-4v1h-3v3h3v2H6v-2h3v-3H6v-1H2V8H0V2h4zM2 4v3h1v1h2V6H4V4zm16 0h-2v2h-1v2h2V7h1z"/><path fill="#fff9a5" d="M5 1h9v1H8v5H6V2H5z"/><path fill="#f99a21" d="M13 3h2v4h-1v2h-3V8h2z"/>'],
  coin:[14,16,'<path fill="#e66921" d="M4 0h6v1h2v2h1v2h1v7h-1v2h-2v1H9v1H4v-1H2v-2H1v-2H0V5h1V3h1V1h2z"/><path fill="#ffe54e" d="M4 0h5v1h2v2h1v2h1v6h-1v2h-2v1H4v-1H2v-2H1V9H0V5h1V3h1V1h2z"/><path fill="#ff9a16" d="M4 2h5v1h1v2h1v5h-1v1H9v1H4v-1H3V9H2V5h1V4h1z"/><path fill="#ffd725" d="M6 3h3v2h1v5H9v1H5V9H4V5h2z"/><path fill="#fffdae" d="M4 1h5v1H4v2H2V3h1V2h1zm1 4h2v5H5z"/>'],
  shirt:[18,16,'M4 1h3v2h4V1h3v1h2v2h2v4h-3v7H3V8H0V4h2V2h2zm1 2v1H3v2h2v7h8V6h2V4h-2V3h-1v2H6V3z'],

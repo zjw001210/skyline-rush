@@ -134,6 +134,8 @@ const sound = (() => {
     switch (name) {
       case 'start': run([64, 69, 72, 76], .063); break;
       case 'jump': note(fx, t, 55, .17, .126, 'triangle', 73); break;
+      case 'shoot': note(fx, t, 85, .095, .11, 'triangle', 54); break;
+      case 'shotHit': note(fx, t, 72, .11, .075, 'square', 43); break;
       case 'double': note(fx, t, 67, .19, .12, 'triangle', 83); hiss(fx, t, .19, .08, 2350); break;
       case 'coin': {
         if (t - lastCoin < .037) return;

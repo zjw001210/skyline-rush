@@ -99,9 +99,10 @@ function monsterSprite(c,o,x,ground,t){
  }
  c.restore()
 }
-function defeat(o,stomp=false){
+function defeat(o,stomp=false,awardCoins=true){
  const r=run;if(o.dead)return;o.dead=true;r.kills++;
- r.coins+=2;profile.coins+=2;burst(o.x,o.h+9,o.kind==='flyer'?'#7bc4ff':'#ffdc65',12,95);
- sound.play(stomp?'double':'coin');
+ if(awardCoins){r.coins+=2;profile.coins+=2}
+ burst(o.x,o.h+9,o.kind==='flyer'?'#7bc4ff':'#ffdc65',12,95);
+ sound.play(stomp?'double':awardCoins?'coin':'shotHit');
  if(stomp){r.vy=231;r.h=o.h+o.height+2;r.ground=false;r.hang=0;r.jumps=1;r.kick=.23}
 }

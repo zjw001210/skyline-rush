@@ -33,6 +33,7 @@ function start(){
 }
 function pause(){
  if(state!=='play')return;
+ run.fireInputs.clear();
  state='pause';sound.music(false);save();setPanel('rest');
  $('restCount').textContent=run.config.name+'  ·  '+floor(run.score)+' 分  ·  '+floor(run.d/10)+' m';
  $('speedRest').value=run.factor;speedLabel('Rest',run.factor);
@@ -47,13 +48,19 @@ function finish(){
  const best=score>run.previous;
  profile.scores[run.mode]=max(score,profile.scores[run.mode]);save();
  $('finishText').textContent=best?'新纪录！':'本次成绩';
- $('finalScore').textContent=score;$('made').textContent='+'+run.coins+(run.gems?'   ·   蓝星 ×'+run.gems:'');
+ $('finalScore').textContent=score;$('made').textContent='+'+run.coins+(run.shotsFired?'  ·  射击花费 '+run.shotsFired:'')+(run.gems?'   ·   蓝星 ×'+run.gems:'');
  $('recordLine').textContent=run.config.name+'最佳 '+profile.scores[run.mode]+' 分 · '+floor(run.d/10)+' m · 击败 '+run.kills;
  sound.play(best?'record':'over');setPanel('results')
 }
 function statusBar(){
  const r=run;
  number($('meters'),floor(r.score));number($('loot'),r.coins);
+ const shootButton=$('shoot');
+ if(shootButton.dataset.coins!==String(r.coins)){
+  shootButton.dataset.coins=String(r.coins);
+  shootButton.classList.toggle('empty',r.coins===0);
+  $('shotCount').textContent=r.coins+' 发';
+ }
  $('modeTag').textContent=r.config.name+' · '+r.factor.toFixed(2)+'× · '+floor(r.d/10)+' m';
  if($('hearts').dataset.n!==r.hp+'/'+r.config.hp){
   $('hearts').dataset.n=r.hp+'/'+r.config.hp;$('hearts').setAttribute('aria-label','剩余 '+r.hp+' 颗心');
@@ -156,16 +163,30 @@ game.addEventListener('pointerdown',ev=>{
  if(ev.button!==0)return;
  const btn=ev.target.closest('button');
  if(state==='play'){
-  if(btn&&btn.id!=='jump'&&btn.id!=='dash')return;
+  if(btn&&btn.id!=='jump'&&btn.id!=='dash'&&btn.id!=='shoot')return;
   ev.preventDefault();
-  if(btn&&btn.id==='dash')dash();else jump()
+  if(btn?.id==='shoot'){
+   btn.setPointerCapture(ev.pointerId);
+   pressFire(ev.pointerId);
+  }else if(btn?.id==='dash')dash();else jump()
  }else if(profile.audio&&btn)sound.unlock()
 },{passive:false});
 for(let key of ['jump','dash'])$(key).onclick=ev=>{if(ev.detail===0)(key==='jump'?jump:dash)()};
+$('shoot').onclick=ev=>{if(state==='play'&&ev.detail===0){pressFire('activate');releaseFire('activate')}};
+for(const name of ['pointerup','pointercancel','lostpointercapture']){
+ $('shoot').addEventListener(name,ev=>releaseFire(ev.pointerId));
+}
+document.addEventListener('keyup',e=>{if(e.code==='KeyJ')releaseFire('keyboard')});
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.target instanceof HTMLInputElement && e.target.type==='range' && e.code!=='Escape')return;
  let k=e.code;
+ if(k==='KeyJ'&&state==='play'){
+  e.preventDefault();
+  if(!e.repeat)pressFire('keyboard');
+  return;
+ }
+ if(e.target===$('shoot')&&(k==='Enter'||k==='Space'))return;
  if(![...keys,...pauseKeys,'Enter','KeyM','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','KeyX'].includes(k))return;
  if((k==='Space'||k==='Enter')&&document.activeElement?.matches('button:focus-visible')&&state!=='play')return;
  e.preventDefault();if(e.repeat)return;

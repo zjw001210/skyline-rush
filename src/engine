@@ -3,7 +3,7 @@ function newRun(){
  const mode=profile.mode,config=difficulties[mode];
  const r={d:0,time:0,h:0,vy:0,ground:true,hang:.16,jumps:0,buffer:0,dash:0,cool:0,dashBuffer:0,immune:0,shield:false,
   mode,config,hp:config.hp,coins:0,energy:0,fever:0,flash:0,shake:0,kick:0,stage:0,stageFade:0,next:config.base*3.7,index:0,last:'',note:0,
-  previous:profile.scores[mode],factor:profile.speed,score:0,wave:0,maxPack:0,bullets:[],terrain:[{l:-1000,u:610,a:0,b:0}],terrainEnd:610,terrainHeight:0,
+  previous:profile.scores[mode],factor:profile.speed,score:0,wave:0,maxPack:0,bullets:[],playerShots:[],fireDelay:0,fireInputs:new Set(),shotsFired:0,terrain:[{l:-1000,u:610,a:0,b:0}],terrainEnd:610,terrainHeight:0,
   particles:[],ghosts:[],bridges:[],gems:0,kills:0,monsters:[],pickups:[],traps:[],holes:[],rand:rng(Date.now()),lastHint:'',speed:config.base,slow:0};
  for(let i=0;i<6;i++)r.pickups.push({x:82+i*21,y:18,kind:'coin'});
  for(let i=0;i<3;i++)r.pickups.push({x:257+i*21,y:18,kind:'coin'});
@@ -137,6 +137,8 @@ function tick(dt){
  const r=run;
  if(r.slow>0){r.slow=max(0,r.slow-dt);dt*=.48}
  r.time+=dt;
+ r.fireDelay=max(0,r.fireDelay-dt);
+ if(r.fireInputs.size && r.fireDelay===0) fireShot();
  for(const k of ['buffer','hang','cool','immune','dash','dashBuffer','kick','flash','shake','note','stageFade','fever'])r[k]=max(0,r[k]-dt);
  if(r.dashBuffer>0&&r.cool<=0)dash();
  const v=pace(r.d,r.mode);
@@ -206,9 +208,10 @@ function tick(dt){
   if(b.y<groundAt(r,b.x))b.life=0
  }
  r.bullets=r.bullets.filter(b=>b.life>0&&b.x>r.d-X-30);
+ for(const o of r.monsters)if(!o.dead)moveMonster(o,dt,r);
+ advancePlayerShots(r,dt,r.d-was);
  for(const o of r.monsters){
   if(o.dead)continue;
-  moveMonster(o,dt,r);
   if(abs(o.x-r.d)>=o.w+7)continue;
   const top=o.h+o.height;
   if(r.dash||r.fever){
@@ -268,6 +271,7 @@ function drawRun(){
  for(const o of r.monsters)if(!o.dead&&sx(o.x)<W+32&&sx(o.x)>-32)monsterSprite(ctx,o,sx(o.x),F,t);
  for(const o of r.pickups)if(sx(o.x)<W+20)prize(o,sx(o.x),F-o.y+sin(t*4+o.x)*1.15,t);
  for(const b of r.bullets){glow(ctx,sx(b.x),F-b.y,7,'#ff7152b0');box(ctx,sx(b.x)-4,F-b.y-2,8,4,'#ffa251');box(ctx,sx(b.x)-3,F-b.y-1,3,2,'#fff9bf')}
+ drawPlayerShots(r,sx);
  for(const e of r.particles){
   ctx.globalAlpha=clamp(1.8*e.ttl/e.total,0,1);
   box(ctx,sx(e.x),F-e.y,e.size,e.size,e.color)

@@ -221,11 +221,31 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 #levels .columnLabels{font-size:11px}
 @media(max-width:600px){#enemyList{grid-template-columns:1fr 1fr}.enemy{display:block;text-align:center;font-size:13px}.enemy canvas{margin:0 auto;width:64px}.enemy span{text-align:center;font-size:11px}}
 @media(max-height:560px) and (orientation:landscape){#enemyList{grid-template-columns:repeat(4,1fr);gap:5px;margin:5px 0}.enemy canvas{width:52px}.enemy{font-size:12px;padding:0}.enemy span{font-size:10px}#enemies{width:min(740px,94vw)}#enemies h1{font-size:20px}.speedSettings{margin:7px 0;padding-top:7px}.speedSettings input{height:25px}.speedSettings output{font-size:16px}.speedSettings label{font-size:13px}#levels{padding:12px 20px}#modeOptions button{min-height:44px}#levels h1{font-size:21px;margin-bottom:6px}#modeOptions{gap:7px;margin:7px 0}#rest{padding-block:13px}#rest h1{font-size:21px;margin-bottom:6px}#rest .block{margin-top:9px;min-height:35px}}
+#attackControls{position:absolute;bottom:var(--bot);right:var(--right);display:flex;align-items:flex-end;gap:10px}
+#attackControls #jump{position:relative;inset:auto}
+#shoot{display:grid;place-content:center;justify-items:center;gap:3px;min-width:90px;min-height:60px;padding:6px 11px;--bg:#16394b;--outline:#79ffe0;--shade:#0b2637;--cut:7px;--line:3px;color:#c9fff2;font-size:15px;letter-spacing:0}
+#shoot svg{width:34px;height:19px}
+#shoot .shotCount{font:700 12px/1.1 ui-monospace,Menlo,monospace;color:#ffe381}
+#shoot.empty{--bg:#272341;--outline:#8b7fa9;color:#dbd2ed}
+#shoot:active{transform:translateY(2px)}
+@media(pointer:coarse),(max-width:720px){
+ #attackControls{gap:8px}
+ #shoot{min-width:58px;min-height:60px;padding:5px 9px;font-size:14px}
+ #playHint{bottom:calc(var(--bot) + 89px);max-width:82vw;line-height:1.3}
+ #guide{gap:4vw}
+}
+@media(max-width:600px){#guide .touchDouble{display:none!important}}
+@media(max-height:560px) and (orientation:landscape){
+ #shoot{min-height:49px;min-width:64px;padding:4px 8px;gap:1px;font-size:12px}
+ #shoot svg{width:25px;height:14px}
+ #shoot .shotCount{font-size:10px}
+ #playHint{bottom:calc(var(--bot) + 1.4%);max-width:40vw}
+}
 </style>
 </head>
 <body>
 <main id="game" aria-label="天际疾跑">
-<canvas id="world" aria-label="城市屋顶跑酷，按空格或轻触跳跃，再次跳跃可以二段跳，Shift 键冲刺"></canvas>
+<canvas id="world" aria-label="城市屋顶跑酷，空格或轻触跳跃，Shift 冲刺，J 射击，每发消耗本局一枚金币"></canvas>
 <div id="top">
   <div class="stats lobby">
     <div class="stat" aria-label="最佳积分"><svg data-icon="trophy"></svg><span class="label">最佳</span><canvas class="num" id="best"></canvas><span class="unit">分</span></div>
@@ -251,13 +271,18 @@ svg{shape-rendering:crispEdges;fill:currentColor}
  <span class="hotkey onlyDesktop"><span class="key">空格</span>跳跃</span>
  <span class="hotkey onlyDesktop"><span class="key">空格 ×2</span>二段跳</span>
  <span class="hotkey onlyDesktop"><span class="key">Shift</span>冲刺</span>
+ <span class="hotkey onlyDesktop"><span class="key">J</span>射击</span>
  <span class="touchTip onlyTouch"><svg data-icon="tap"></svg>轻触跳跃</span>
- <span class="touchTip onlyTouch"><svg data-icon="double"></svg>再点二段跳</span>
+ <span class="touchTip onlyTouch touchDouble"><svg data-icon="double"></svg>再点二段跳</span>
  <span class="touchTip onlyTouch"><svg data-icon="dash"></svg>冲刺</span>
+ <span class="touchTip onlyTouch"><svg data-icon="shoot"></svg>射击</span>
 </div>
 <div id="notice" role="status" class="chip live"></div>
 <button id="dash" class="chip live" aria-label="冲刺"><svg data-icon="dash"></svg><span>冲刺</span></button>
-<button id="jump" class="chip live onlyTouch" aria-label="跳跃"><svg data-icon="double"></svg>跳跃</button>
+<div id="attackControls" class="live">
+ <button id="shoot" class="chip" aria-label="射击" title="J 射击，长按连发，每发 1 金币"><svg data-icon="shoot"></svg><span>射击</span><small class="shotCount" id="shotCount">0 发</small></button>
+ <button id="jump" class="chip live onlyTouch" aria-label="跳跃"><svg data-icon="double"></svg>跳跃</button>
+</div>
 <div id="playHint" class="live"></div>
 <div id="veil" hidden>
  <section class="panel" role="dialog" aria-modal="true" id="help" hidden>
@@ -266,6 +291,7 @@ svg{shape-rendering:crispEdges;fill:currentColor}
   <div class="how">
    <b>跳跃</b><span>轻触或按空格，跟着金币跳过缺口和路障。空中还能再跳一次。</span>
    <b>冲刺</b><span>点左下角或按 Shift，短暂无敌，可击败怪物。各难度有独立的冷却时间。</span>
+   <b>射击</b><span>按 J 或点射击键，长按连发。每发花本局 1 枚金币，跳起可射中空中怪物。剩余金币可用于换装。</span>
    <b>踩踏</b><span>落到怪物头上可以反弹。随机怪群会巡逻、追击、弹射和俯冲，留意蓄力预警。</span>
    <b>积分</b><span>跑动距离 × 难度倍率 × 当前速度。暂停时可以调速，仅影响之后的积分。</span>
    <b>闪电模式</b><span>金币攒满能量条后，自动开启短暂无敌并吸金。各难度分别计分。</span>
@@ -347,6 +373,7 @@ function glow(c,x,y,r,color){
 }
 function grad(c,y,h,stops){let g=c.createLinearGradient(0,y,0,y+h);for(const [k,v] of stops)g.addColorStop(k,v);return g}
 const icons={
+ shoot:[23,14,'M1 6h7v2H1zm4-4h5v2H5zm0 8h5v2H5zM11 4h7v1h2v1h2v2h-2v1h-2v1h-7z'],
  trophy:[20,17,'<path fill="#e87e24" d="M4 1h12v2h4v6h-2v2h-4v1h-2v2h3v3H5v-3h3v-2H6v-1H2V9H0V3h4z"/><path fill="#ffdb41" fill-rule="evenodd" d="M4 0h12v2h4v6h-2v2h-4v1h-3v3h3v2H6v-2h3v-3H6v-1H2V8H0V2h4zM2 4v3h1v1h2V6H4V4zm16 0h-2v2h-1v2h2V7h1z"/><path fill="#fff9a5" d="M5 1h9v1H8v5H6V2H5z"/><path fill="#f99a21" d="M13 3h2v4h-1v2h-3V8h2z"/>'],
  coin:[14,16,'<path fill="#e66921" d="M4 0h6v1h2v2h1v2h1v7h-1v2h-2v1H9v1H4v-1H2v-2H1v-2H0V5h1V3h1V1h2z"/><path fill="#ffe54e" d="M4 0h5v1h2v2h1v2h1v6h-1v2h-2v1H4v-1H2v-2H1V9H0V5h1V3h1V1h2z"/><path fill="#ff9a16" d="M4 2h5v1h1v2h1v5h-1v1H9v1H4v-1H3V9H2V5h1V4h1z"/><path fill="#ffd725" d="M6 3h3v2h1v5H9v1H5V9H4V5h2z"/><path fill="#fffdae" d="M4 1h5v1H4v2H2V3h1V2h1zm1 4h2v5H5z"/>'],
  shirt:[18,16,'M4 1h3v2h4V1h3v1h2v2h2v4h-3v7H3V8H0V4h2V2h2zm1 2v1H3v2h2v7h8V6h2V4h-2V3h-1v2H6V3z'],
@@ -1061,6 +1088,8 @@ const sound = (() => {
     switch (name) {
       case 'start': run([64, 69, 72, 76], .063); break;
       case 'jump': note(fx, t, 55, .17, .126, 'triangle', 73); break;
+      case 'shoot': note(fx, t, 85, .095, .11, 'triangle', 54); break;
+      case 'shotHit': note(fx, t, 72, .11, .075, 'square', 43); break;
       case 'double': note(fx, t, 67, .19, .12, 'triangle', 83); hiss(fx, t, .19, .08, 2350); break;
       case 'coin': {
         if (t - lastCoin < .037) return;
@@ -1192,10 +1221,11 @@ function monsterSprite(c,o,x,ground,t){
  }
  c.restore()
 }
-function defeat(o,stomp=false){
+function defeat(o,stomp=false,awardCoins=true){
  const r=run;if(o.dead)return;o.dead=true;r.kills++;
- r.coins+=2;profile.coins+=2;burst(o.x,o.h+9,o.kind==='flyer'?'#7bc4ff':'#ffdc65',12,95);
- sound.play(stomp?'double':'coin');
+ if(awardCoins){r.coins+=2;profile.coins+=2}
+ burst(o.x,o.h+9,o.kind==='flyer'?'#7bc4ff':'#ffdc65',12,95);
+ sound.play(stomp?'double':awardCoins?'coin':'shotHit');
  if(stomp){r.vy=231;r.h=o.h+o.height+2;r.ground=false;r.hang=0;r.jumps=1;r.kick=.23}
 }
 
@@ -1250,12 +1280,93 @@ function drawTerrain(r,sx){
  }
 }
 
+const fireInterval = 0.26;
+const shotSpeed = 350; // Forward speed relative to the runner.
+
+function fireShot() {
+ if (state !== 'play' || run.fireDelay > 0 || run.coins < 1 || profile.coins < 1) return false;
+ run.coins--;
+ profile.coins--;
+ run.shotsFired++;
+ run.fireDelay = fireInterval;
+ const x = run.d + 12, y = run.h + 15;
+ run.playerShots.push({ x, y, remaining: 1.1 });
+ if (run.coins === 0) run.fireInputs.clear();
+ burst(x, y, '#72ffe0', 4, 32);
+ sound.play('shoot');
+ save();
+ return true;
+}
+
+function pressFire(source) {
+ if (state !== 'play' || run.fireInputs.has(source)) return;
+ if (run.coins < 1) {
+  tell('先捡一枚金币', .65, '#ffdf79');
+  return;
+ }
+ run.fireInputs.add(source);
+ fireShot();
+}
+
+function releaseFire(source) {
+ if (run) run.fireInputs.delete(source);
+}
+
+// Each shot stops at the nearest solid surface or monster on its swept path.
+function advancePlayerShots(r, dt, runnerTravel) {
+ if (!r.playerShots.length) return;
+ r.playerShots = r.playerShots.filter(shot => {
+  const end = shot.x + runnerTravel + shotSpeed * dt;
+  let impact = Infinity, target = null;
+  for (const enemy of r.monsters) {
+   if (enemy.dead || shot.y < enemy.h - 1 || shot.y > enemy.h + enemy.height + 1) continue;
+   if (enemy.x + enemy.w < shot.x) continue;
+   const contact = max(shot.x, enemy.x - enemy.w);
+   if (contact <= end && contact < impact) { impact = contact; target = enemy; }
+  }
+  for (const trap of r.traps) {
+   if (trap.kind !== 'crate' || trap.spent || trap.x + 11 < shot.x) continue;
+   const roof = groundAt(r, trap.x), contact = max(shot.x, trap.x - 11);
+   if (shot.y >= roof && shot.y <= roof + (trap.high ? 38 : 24) && contact <= end && contact <= impact) {
+    impact = contact; target = null;
+   }
+  }
+  // Physics ticks cap the sweep length. Include the last point even for very short ticks.
+  const limit = min(end, impact);
+  for (let x = shot.x; ; x = min(x + 1, limit)) {
+   if (shot.y <= groundAt(r, x) && !r.holes.some(hole => x > hole.left && x < hole.right)) {
+    impact = x; target = null; break;
+   }
+   if (x >= limit) break;
+  }
+  if (impact !== Infinity) {
+   if (target) defeat(target, false, false);
+   else burst(impact, shot.y, '#9affeb', 4, 24);
+   return false;
+  }
+  shot.x = end;
+  shot.remaining -= dt;
+  return shot.remaining > 0;
+ });
+}
+
+function drawPlayerShots(r, screenX) {
+ for (const shot of r.playerShots) {
+  const x = screenX(shot.x), y = round(F - shot.y);
+  if (x < -16 || x > W + 16) continue;
+  glow(ctx, x, y, 8, '#4effd097');
+  box(ctx, x - 14, y - 1, 8, 2, '#32bcb7');
+  box(ctx, x - 7, y - 2, 8, 4, '#69ffe3');
+  box(ctx, x - 4, y - 1, 6, 2, '#fffee6');
+ }
+}
+
 // The runner stays at X. All level objects use distance along the track and height above the roof.
 function newRun(){
  const mode=profile.mode,config=difficulties[mode];
  const r={d:0,time:0,h:0,vy:0,ground:true,hang:.16,jumps:0,buffer:0,dash:0,cool:0,dashBuffer:0,immune:0,shield:false,
   mode,config,hp:config.hp,coins:0,energy:0,fever:0,flash:0,shake:0,kick:0,stage:0,stageFade:0,next:config.base*3.7,index:0,last:'',note:0,
-  previous:profile.scores[mode],factor:profile.speed,score:0,wave:0,maxPack:0,bullets:[],terrain:[{l:-1000,u:610,a:0,b:0}],terrainEnd:610,terrainHeight:0,
+  previous:profile.scores[mode],factor:profile.speed,score:0,wave:0,maxPack:0,bullets:[],playerShots:[],fireDelay:0,fireInputs:new Set(),shotsFired:0,terrain:[{l:-1000,u:610,a:0,b:0}],terrainEnd:610,terrainHeight:0,
   particles:[],ghosts:[],bridges:[],gems:0,kills:0,monsters:[],pickups:[],traps:[],holes:[],rand:rng(Date.now()),lastHint:'',speed:config.base,slow:0};
  for(let i=0;i<6;i++)r.pickups.push({x:82+i*21,y:18,kind:'coin'});
  for(let i=0;i<3;i++)r.pickups.push({x:257+i*21,y:18,kind:'coin'});
@@ -1389,6 +1500,8 @@ function tick(dt){
  const r=run;
  if(r.slow>0){r.slow=max(0,r.slow-dt);dt*=.48}
  r.time+=dt;
+ r.fireDelay=max(0,r.fireDelay-dt);
+ if(r.fireInputs.size && r.fireDelay===0) fireShot();
  for(const k of ['buffer','hang','cool','immune','dash','dashBuffer','kick','flash','shake','note','stageFade','fever'])r[k]=max(0,r[k]-dt);
  if(r.dashBuffer>0&&r.cool<=0)dash();
  const v=pace(r.d,r.mode);
@@ -1458,9 +1571,10 @@ function tick(dt){
   if(b.y<groundAt(r,b.x))b.life=0
  }
  r.bullets=r.bullets.filter(b=>b.life>0&&b.x>r.d-X-30);
+ for(const o of r.monsters)if(!o.dead)moveMonster(o,dt,r);
+ advancePlayerShots(r,dt,r.d-was);
  for(const o of r.monsters){
   if(o.dead)continue;
-  moveMonster(o,dt,r);
   if(abs(o.x-r.d)>=o.w+7)continue;
   const top=o.h+o.height;
   if(r.dash||r.fever){
@@ -1520,6 +1634,7 @@ function drawRun(){
  for(const o of r.monsters)if(!o.dead&&sx(o.x)<W+32&&sx(o.x)>-32)monsterSprite(ctx,o,sx(o.x),F,t);
  for(const o of r.pickups)if(sx(o.x)<W+20)prize(o,sx(o.x),F-o.y+sin(t*4+o.x)*1.15,t);
  for(const b of r.bullets){glow(ctx,sx(b.x),F-b.y,7,'#ff7152b0');box(ctx,sx(b.x)-4,F-b.y-2,8,4,'#ffa251');box(ctx,sx(b.x)-3,F-b.y-1,3,2,'#fff9bf')}
+ drawPlayerShots(r,sx);
  for(const e of r.particles){
   ctx.globalAlpha=clamp(1.8*e.ttl/e.total,0,1);
   box(ctx,sx(e.x),F-e.y,e.size,e.size,e.color)
@@ -1593,6 +1708,7 @@ function start(){
 }
 function pause(){
  if(state!=='play')return;
+ run.fireInputs.clear();
  state='pause';sound.music(false);save();setPanel('rest');
  $('restCount').textContent=run.config.name+'  ·  '+floor(run.score)+' 分  ·  '+floor(run.d/10)+' m';
  $('speedRest').value=run.factor;speedLabel('Rest',run.factor);
@@ -1607,13 +1723,19 @@ function finish(){
  const best=score>run.previous;
  profile.scores[run.mode]=max(score,profile.scores[run.mode]);save();
  $('finishText').textContent=best?'新纪录！':'本次成绩';
- $('finalScore').textContent=score;$('made').textContent='+'+run.coins+(run.gems?'   ·   蓝星 ×'+run.gems:'');
+ $('finalScore').textContent=score;$('made').textContent='+'+run.coins+(run.shotsFired?'  ·  射击花费 '+run.shotsFired:'')+(run.gems?'   ·   蓝星 ×'+run.gems:'');
  $('recordLine').textContent=run.config.name+'最佳 '+profile.scores[run.mode]+' 分 · '+floor(run.d/10)+' m · 击败 '+run.kills;
  sound.play(best?'record':'over');setPanel('results')
 }
 function statusBar(){
  const r=run;
  number($('meters'),floor(r.score));number($('loot'),r.coins);
+ const shootButton=$('shoot');
+ if(shootButton.dataset.coins!==String(r.coins)){
+  shootButton.dataset.coins=String(r.coins);
+  shootButton.classList.toggle('empty',r.coins===0);
+  $('shotCount').textContent=r.coins+' 发';
+ }
  $('modeTag').textContent=r.config.name+' · '+r.factor.toFixed(2)+'× · '+floor(r.d/10)+' m';
  if($('hearts').dataset.n!==r.hp+'/'+r.config.hp){
   $('hearts').dataset.n=r.hp+'/'+r.config.hp;$('hearts').setAttribute('aria-label','剩余 '+r.hp+' 颗心');
@@ -1716,16 +1838,30 @@ game.addEventListener('pointerdown',ev=>{
  if(ev.button!==0)return;
  const btn=ev.target.closest('button');
  if(state==='play'){
-  if(btn&&btn.id!=='jump'&&btn.id!=='dash')return;
+  if(btn&&btn.id!=='jump'&&btn.id!=='dash'&&btn.id!=='shoot')return;
   ev.preventDefault();
-  if(btn&&btn.id==='dash')dash();else jump()
+  if(btn?.id==='shoot'){
+   btn.setPointerCapture(ev.pointerId);
+   pressFire(ev.pointerId);
+  }else if(btn?.id==='dash')dash();else jump()
  }else if(profile.audio&&btn)sound.unlock()
 },{passive:false});
 for(let key of ['jump','dash'])$(key).onclick=ev=>{if(ev.detail===0)(key==='jump'?jump:dash)()};
+$('shoot').onclick=ev=>{if(state==='play'&&ev.detail===0){pressFire('activate');releaseFire('activate')}};
+for(const name of ['pointerup','pointercancel','lostpointercapture']){
+ $('shoot').addEventListener(name,ev=>releaseFire(ev.pointerId));
+}
+document.addEventListener('keyup',e=>{if(e.code==='KeyJ')releaseFire('keyboard')});
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.target instanceof HTMLInputElement && e.target.type==='range' && e.code!=='Escape')return;
  let k=e.code;
+ if(k==='KeyJ'&&state==='play'){
+  e.preventDefault();
+  if(!e.repeat)pressFire('keyboard');
+  return;
+ }
+ if(e.target===$('shoot')&&(k==='Enter'||k==='Space'))return;
  if(![...keys,...pauseKeys,'Enter','KeyM','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','KeyX'].includes(k))return;
  if((k==='Space'||k==='Enter')&&document.activeElement?.matches('button:focus-visible')&&state!=='play')return;
  e.preventDefault();if(e.repeat)return;
