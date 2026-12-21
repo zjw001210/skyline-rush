@@ -116,7 +116,7 @@ function hazard(o,x,y,t){
   }
   b(-1,-25+z,2,5,'#35153f');b(-2,-26+z,4,3,'#ff5b54');return
  }
- const size=o.high?27:21;
+ const size=o.high?38:24;
  b(-11,-size,22,size,'#240f36');b(-9,-size+2,18,size-4,'#d53252');b(-9,-size+2,18,2,'#ff9475');
  b(-7,-size+4,14,size-9,'#601c46');
  for(let i=0;i<4;i++)line(c,x-9+i*5,y-2,x-7+i*5,y-4,'#ffab3e',2);

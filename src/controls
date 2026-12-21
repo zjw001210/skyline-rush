@@ -1,5 +1,5 @@
 let chosen=profile.skin;
-let pendingMode=profile.mode,levelsBack='';
+let pendingMode=profile.mode,pendingSpeed=profile.speed,levelsBack='';
 const keys=['Space','ArrowUp','KeyW'],pauseKeys=['Escape','KeyP'];
 function setPanel(name=''){
  modal=name;
@@ -34,7 +34,8 @@ function start(){
 function pause(){
  if(state!=='play')return;
  state='pause';sound.music(false);save();setPanel('rest');
- $('restCount').textContent=run.config.name+'  ·  '+floor(run.d/10)+' m  ·  击败 '+run.kills;
+ $('restCount').textContent=run.config.name+'  ·  '+floor(run.score)+' 分  ·  '+floor(run.d/10)+' m';
+ $('speedRest').value=run.factor;speedLabel('Rest',run.factor);
  $('restTip').textContent=run.fever?'闪电模式还剩 '+run.fever.toFixed(1)+' 秒':run.shield?'护盾已就绪':'闪电能量  '+run.energy+' / '+run.config.goal
 }
 function resume(){
@@ -42,17 +43,18 @@ function resume(){
  setPanel();state='play';prevTime=performance.now();sound.unlock();sound.play('click');sound.music(true)
 }
 function finish(){
- const score=floor(run.d/10);state='over';sound.music(false);
+ const score=floor(run.score);state='over';sound.music(false);
  const best=score>run.previous;
- profile.records[run.mode]=max(score,profile.records[run.mode]);save();
+ profile.scores[run.mode]=max(score,profile.scores[run.mode]);save();
  $('finishText').textContent=best?'新纪录！':'本次成绩';
  $('finalScore').textContent=score;$('made').textContent='+'+run.coins+(run.gems?'   ·   蓝星 ×'+run.gems:'');
- $('recordLine').textContent=run.config.name+'最佳 '+profile.records[run.mode]+' m   ·   击败 '+run.kills;
+ $('recordLine').textContent=run.config.name+'最佳 '+profile.scores[run.mode]+' 分 · '+floor(run.d/10)+' m · 击败 '+run.kills;
  sound.play(best?'record':'over');setPanel('results')
 }
 function statusBar(){
  const r=run;
- number($('meters'),floor(r.d/10));number($('loot'),r.coins);
+ number($('meters'),floor(r.score));number($('loot'),r.coins);
+ $('modeTag').textContent=r.config.name+' · '+r.factor.toFixed(2)+'× · '+floor(r.d/10)+' m';
  if($('hearts').dataset.n!==r.hp+'/'+r.config.hp){
   $('hearts').dataset.n=r.hp+'/'+r.config.hp;$('hearts').setAttribute('aria-label','剩余 '+r.hp+' 颗心');
   $('hearts').innerHTML='';
@@ -79,7 +81,7 @@ function statusBar(){
 }
 function modeLabel(){
  const c=run?run.config:difficulties[profile.mode];
- $('modeChoice').textContent='难度  '+difficulties[profile.mode].name;
+ $('modeChoice').textContent=difficulties[profile.mode].name+'  ·  '+profile.speed.toFixed(2)+'×';
  $('modeChoice').style.color=difficulties[profile.mode].color;
  $('modeTag').textContent=c.name;$('modeTag').style.color=c.color;
 }
@@ -96,19 +98,21 @@ function showLevels(){
   b.style.setProperty('--accent',c.color);
   const title=document.createElement('strong');title.textContent=c.name;
   const meta=document.createElement('span');meta.textContent=c.hp+' ♥  ·  '+c.cool.toFixed(1)+'s';
-  const best=document.createElement('small');best.textContent=profile.records[i]+' m';
+  const best=document.createElement('small');best.textContent=profile.scores[i]+' 分';
   b.append(title,meta,best);b.onclick=()=>chooseMode(i);$('modeOptions').append(b)
  });
+ pendingSpeed=profile.speed;$('speedMenu').value=pendingSpeed;speedLabel('Menu',pendingSpeed);
  setPanel('levels');chooseMode(profile.mode)
 }
-function acceptMode(){profile.mode=pendingMode;save();stats();modeLabel();if(levelsBack)start();else setPanel()}
+function acceptMode(){profile.mode=pendingMode;profile.speed=pendingSpeed;save();stats();modeLabel();if(levelsBack)start();else setPanel()}
+function speedLabel(s,value){$('speedValue'+s).textContent=value.toFixed(2)+'×';$('speedBonus'+s).textContent='每米速度积分 ×'+value.toFixed(2)}
 function closePanel(){if(modal==='levels'&&levelsBack)setPanel(levelsBack);else setPanel()}
 function showEnemies(){setPanel('enemies')}
 function drawEnemies(t){
  for(const [i,node] of Array.from($('enemyList').querySelectorAll('canvas')).entries()){
   const c=node.getContext('2d');c.clearRect(0,0,node.width,node.height);
-  const o={kind:monsterKinds[i],x:0,anchor:0,h:0,height:20,w:10,t:mod(t,2.8),active:true,phase:0};
-  moveMonster(o,0,{d:0,mode:profile.mode,config:difficulties[profile.mode]});
+  const o={kind:monsterKinds[i],x:0,anchor:0,h:0,height:20,w:10,t:mod(t,2.8),active:true,phase:0,variant:.5,shots:0};
+  moveMonster(o,0,{d:0,mode:profile.mode,config:difficulties[profile.mode],factor:1});
   o.h*=.24;monsterSprite(c,o,35,44,t)
  }
 }
@@ -143,6 +147,8 @@ act('prev',()=>{sound.play('click');previewSkin(chosen-1)});
 act('next',()=>{sound.play('click');previewSkin(chosen+1)});
 act('equip',selectSkin);
 act('modeChoice',showLevels);act('changeMode',showLevels);act('modeConfirm',acceptMode);act('enemyBook',showEnemies);
+$('speedMenu').oninput=()=>{pendingSpeed=Number($('speedMenu').value);speedLabel('Menu',pendingSpeed)};
+$('speedRest').oninput=()=>{run.factor=Number($('speedRest').value);profile.speed=run.factor;save();speedLabel('Rest',run.factor)};
 document.querySelectorAll('.close,.closeIt').forEach(e=>e.onclick=closePanel);
 $('veil').onclick=e=>{if(e.target===$('veil')&&state==='home')setPanel()};
 updateAudio();modeLabel();
@@ -152,7 +158,7 @@ game.addEventListener('pointerdown',ev=>{
  if(state==='play'){
   if(btn&&btn.id!=='jump'&&btn.id!=='dash')return;
   ev.preventDefault();
-  if(btn&&btn.id==='dash')dash();else jump()
+  if(btn&&btn.id==='dash')dash();else jump();drawRun()
  }else if(profile.audio&&btn)sound.unlock()
 },{passive:false});
 for(let key of ['jump','dash'])$(key).onclick=ev=>{if(ev.detail===0)(key==='jump'?jump:dash)()};
@@ -172,8 +178,8 @@ document.addEventListener('keydown',e=>{
  }
  if(state==='play'){
   if(pauseKeys.includes(k))pause();
-  else if(keys.includes(k))jump();
-  else if(k==='ShiftLeft'||k==='ShiftRight'||k==='KeyX')dash()
+  else if(keys.includes(k)){jump();drawRun()}
+  else if(k==='ShiftLeft'||k==='ShiftRight'||k==='KeyX'){dash();drawRun()}
  }else if(state==='pause'){
   if(pauseKeys.includes(k)||k==='Space'||k==='Enter')resume()
  }else if(state==='over'){

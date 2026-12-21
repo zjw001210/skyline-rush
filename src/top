@@ -196,8 +196,8 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 #levels h1{margin-bottom:17px}
 #levels .columnLabels{display:flex;justify-content:space-between;font-size:12px;color:#b1a3d6;padding:0 12px;letter-spacing:0}
 #levels .columnLabels span:nth-child(2){margin-left:10px}
-#enemies{width:min(740px,100%)}
-#enemyList{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:17px 0 21px}
+#enemies{width:min(840px,100%)}
+#enemyList{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:17px 0 21px}
 .enemy{border-top:2px solid #78679d;padding-top:8px;text-align:center;font-size:14px;letter-spacing:0}
 .enemy canvas{width:100%;max-width:140px;height:auto;margin:0 auto 9px}
 .enemy span{display:block;color:#cec4eb;font-size:13px;margin-top:6px}
@@ -211,6 +211,16 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 @media(max-width:600px){#enemyList{grid-template-columns:1fr;gap:4px;margin-top:6px}.enemy{display:grid;grid-template-columns:70px 1fr 1fr;align-items:center;padding:3px 0;font-size:15px;text-align:left}.enemy canvas{width:70px;margin:0}.enemy span{margin:0;text-align:right}#playHint{font-size:13px}#modeOptions button{min-height:54px}}
 @media(max-width:360px){#modeOptions button{padding:9px;gap:5px}#modeOptions button strong{font-size:17px}#modeOptions button span,#modeOptions button small{font-size:12px}#vitals{font-size:14px}}
 @media(max-height:560px) and (orientation:landscape){#modeChoice{top:58.5%;min-height:32px;font-size:13px;padding:8px 17px;min-width:146px}#modeOptions{grid-template-columns:1fr 1fr;margin:9px 0 12px}#levels{width:min(590px,100%)}#modeOptions button{min-height:55px;padding:8px}#modeOptions button strong{font-size:17px}#modeOptions button small{font-size:12px}#levels .columnLabels{display:none}#enemyList{grid-template-columns:repeat(5,1fr)}.enemy{display:block;text-align:center}.enemy canvas{width:70px}.enemy span{text-align:center;font-size:12px}#distance{font-size:24px}#modeTag{font-size:11px;top:calc(100% + 4px)}#playHint{font-size:13px}}
+.speedSettings{border-top:1px solid #887aab;margin:10px 0 14px;padding:13px 0 0;text-align:left;letter-spacing:0}
+.speedSettings label{display:flex;justify-content:space-between;font-size:16px;color:#bdf6ff;align-items:center}
+.speedSettings output{color:#ffe066;font-family:ui-monospace,monospace;font-size:20px}
+.speedSettings input{display:block;width:100%;height:34px;accent-color:#ffdb4a;margin:3px 0;touch-action:pan-x;cursor:pointer}
+.speedScale{display:flex;justify-content:space-between;color:#b3a8cf;font-size:12px}
+#modeTag{white-space:nowrap;font-size:12px}
+#help{max-height:calc(100dvh - 40px);overflow:auto;touch-action:pan-y}
+#levels .columnLabels{font-size:11px}
+@media(max-width:600px){#enemyList{grid-template-columns:1fr 1fr}.enemy{display:block;text-align:center;font-size:13px}.enemy canvas{margin:0 auto;width:64px}.enemy span{text-align:center;font-size:11px}}
+@media(max-height:560px) and (orientation:landscape){#enemyList{grid-template-columns:repeat(4,1fr);gap:5px;margin:5px 0}.enemy canvas{width:52px}.enemy{font-size:12px;padding:0}.enemy span{font-size:10px}#enemies{width:min(740px,94vw)}#enemies h1{font-size:20px}.speedSettings{margin:7px 0;padding-top:7px}.speedSettings input{height:25px}.speedSettings output{font-size:16px}.speedSettings label{font-size:13px}#levels{padding:12px 20px}#modeOptions button{min-height:44px}#levels h1{font-size:21px;margin-bottom:6px}#modeOptions{gap:7px;margin:7px 0}#rest{padding-block:13px}#rest h1{font-size:21px;margin-bottom:6px}#rest .block{margin-top:9px;min-height:35px}}
 </style>
 </head>
 <body>
@@ -218,11 +228,11 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 <canvas id="world" aria-label="城市屋顶跑酷，按空格或轻触跳跃，再次跳跃可以二段跳，Shift 键冲刺"></canvas>
 <div id="top">
   <div class="stats lobby">
-    <div class="stat" aria-label="最佳距离"><svg data-icon="trophy"></svg><span class="label">最佳</span><canvas class="num" id="best"></canvas><span class="unit">m</span></div>
+    <div class="stat" aria-label="最佳积分"><svg data-icon="trophy"></svg><span class="label">最佳</span><canvas class="num" id="best"></canvas><span class="unit">分</span></div>
     <div class="stat" aria-label="拥有金币"><svg data-icon="coin"></svg><canvas class="num" id="bank"></canvas></div>
   </div>
   <div class="live" id="vitals"><div id="hearts"></div><div id="meter" aria-label="无敌能量"><div id="charge"></div></div></div>
-  <div class="live" id="distance"><canvas id="meters" class="num"></canvas><b>m</b><span id="modeTag"></span></div>
+  <div class="live" id="distance"><canvas id="meters" class="num"></canvas><b>分</b><span id="modeTag"></span></div>
   <div class="tools">
     <button class="icon lobby" id="outfit" aria-label="角色换装" title="角色换装"><svg data-icon="shirt"></svg><i></i></button>
     <button class="icon lobby" id="audio" aria-label="声音" title="声音开关"><svg data-icon="sound"></svg></button>
@@ -236,7 +246,7 @@ svg{shape-rendering:crispEdges;fill:currentColor}
  <canvas id="english" aria-label="SKYLINE RUSH" role="img"></canvas>
 </div>
 <div id="startBox" class="lobby"><button id="start" class="block gold" aria-label="开始游戏"><span class="shine"></span><svg data-icon="play"></svg><canvas id="startText"></canvas></button></div>
-<button id="modeChoice" class="chip lobby" aria-label="调整难度">难度  进阶</button>
+<button id="modeChoice" class="chip lobby" aria-label="难度和速度">进阶 · 1.00×</button>
 <div id="guide" class="lobby">
  <span class="hotkey onlyDesktop"><span class="key">空格</span>跳跃</span>
  <span class="hotkey onlyDesktop"><span class="key">空格 ×2</span>二段跳</span>
@@ -256,7 +266,8 @@ svg{shape-rendering:crispEdges;fill:currentColor}
   <div class="how">
    <b>跳跃</b><span>轻触或按空格，跟着金币跳过缺口和路障。空中还能再跳一次。</span>
    <b>冲刺</b><span>点左下角或按 Shift，短暂无敌，可击败怪物。各难度有独立的冷却时间。</span>
-   <b>踩踏</b><span>从上方落到怪物头上，可以击败它并反弹。冲锋和俯冲会先亮出感叹号。</span>
+   <b>踩踏</b><span>落到怪物头上可以反弹。随机怪群会巡逻、追击、弹射和俯冲，留意蓄力预警。</span>
+   <b>积分</b><span>跑动距离 × 难度倍率 × 当前速度。暂停时可以调速，仅影响之后的积分。</span>
    <b>闪电模式</b><span>金币攒满能量条后，自动开启短暂无敌并吸金。各难度分别计分。</span>
    <b>空中路线</b><span>踩上蓝色弹板，落到空中平台后再跳，摘到蓝星可得 10 枚金币。</span>
    <b>道具</b><span>粉心补血，蓝盾挡一次伤害。金币能在衣橱解锁新造型。</span>
@@ -279,6 +290,7 @@ svg{shape-rendering:crispEdges;fill:currentColor}
   <h1>游戏暂停</h1>
   <div class="money"><svg data-icon="coin"></svg><span id="restCount"></span></div>
   <p id="restTip"></p>
+  <div class="speedSettings"><label for="speedRest">跑速<output id="speedValueRest">1.00×</output></label><input id="speedRest" type="range" min="0.75" max="2" step="0.05" value="1" aria-label="本局速度"><div class="speedScale"><span>0.75×</span><span id="speedBonusRest"></span><span>2.00×</span></div></div>
   <button class="block gold" id="resume">继续奔跑</button>
   <button class="block" id="changeMode">调整难度并重开</button>
   <div class="row"><button class="block" id="mute">声音开</button><button class="block" id="homePause">回到首页</button></div>
@@ -286,8 +298,9 @@ svg{shape-rendering:crispEdges;fill:currentColor}
  <section class="panel" role="dialog" aria-modal="true" aria-labelledby="levelsTitle" id="levels" hidden>
   <button class="close" aria-label="关闭"><svg data-icon="x"></svg></button>
   <h1 id="levelsTitle">选择难度</h1>
-  <div class="columnLabels"><span>难度</span><span>生命 · 冲刺冷却</span><span>最佳距离</span></div>
+  <div class="columnLabels"><span>难度</span><span>生命 · 冲刺冷却</span><span>最高积分</span></div>
   <div id="modeOptions" role="radiogroup" aria-label="难度"></div>
+  <div class="speedSettings"><label for="speedMenu">跑速<output id="speedValueMenu">1.00×</output></label><input id="speedMenu" type="range" min="0.75" max="2" step="0.05" value="1" aria-label="初始速度"><div class="speedScale"><span>0.75×</span><span id="speedBonusMenu"></span><span>2.00×</span></div></div>
   <button class="block gold" id="modeConfirm">使用进阶</button>
  </section>
  <section class="panel" role="dialog" aria-modal="true" aria-labelledby="enemiesTitle" id="enemies" hidden>
@@ -299,12 +312,15 @@ svg{shape-rendering:crispEdges;fill:currentColor}
    <div class="enemy"><canvas width="70" height="52"></canvas><b>波浪蝙蝠</b><span>波浪飞行</span></div>
    <div class="enemy"><canvas width="70" height="52"></canvas><b>冲锋甲虫</b><span>蓄力冲锋</span></div>
    <div class="enemy"><canvas width="70" height="52"></canvas><b>俯冲猎鹰</b><span>俯冲后折返</span></div>
+   <div class="enemy"><canvas width="70" height="52"></canvas><b>弹射守卫</b><span>预警后射击</span></div>
+   <div class="enemy"><canvas width="70" height="52"></canvas><b>跃击追猎者</b><span>向前跃击</span></div>
+   <div class="enemy"><canvas width="70" height="52"></canvas><b>环绕电球</b><span>环形轨迹</span></div>
   </div>
   <button class="block gold closeIt">返回</button>
  </section>
  <section class="panel" role="dialog" aria-modal="true" id="results" hidden>
   <h1 id="finishText">本次成绩</h1>
-  <div class="n"><span id="finalScore">0</span><small> m</small></div>
+  <div class="n"><span id="finalScore">0</span><small> 分</small></div>
   <div class="money"><svg data-icon="coin"></svg><span id="made">+0</span></div>
   <p id="recordLine"></p>
   <div class="row"><button class="block" id="homeOver">回到首页</button><button class="block gold" id="again">再跑一次</button></div>

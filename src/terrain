@@ -1,0 +1,50 @@
+function groundAt(r,x){
+ const a=r.terrain?.find(s=>x>=s.l&&x<s.u);
+ if(!a)return 0;
+ return a.a+(a.b-a.a)*clamp((x-a.l)/(a.u-a.l),0,1)
+}
+function extendTerrain(r){
+ const u=r.rand,v=pace(r.d,r.mode);
+ while(r.terrainEnd<r.d+max(W+1500,2100)){
+  const x=r.terrainEnd,last=r.terrainHeight;
+  const ramp=u()<.5,len=round(v*(.8+u()*1.2));
+  let next=round(clamp(last+(u()<.52?1:-1)*(16+r.mode*4+u()*17),-25,66));
+  if(abs(next-last)<12)next=last>10?last-25:last+25;
+  r.terrain.push({l:x,u:x+len,a:ramp?last:next,b:next,step:!ramp});
+  r.terrainEnd=x+len;r.terrainHeight=next
+ }
+}
+function drawTerrain(r,sx){
+ const start=r.d-X-10,end=r.d+W-X+10;
+ for(const s of r.terrain){
+  const a=max(start,s.l),b=min(end,s.u);if(a>=b)continue;
+  let at=a;
+  while(at<b){
+   const hole=r.holes.find(g=>at>=g.left&&at<g.right);
+   if(hole){at=hole.right;continue}
+   const next=r.holes.find(g=>g.left>at&&g.left<b);
+   const until=min(b,next?next.left:Infinity);
+   if(s.a===s.b){
+    platform(sx(at),F-s.a,sx(until)-sx(at),at,false);
+    if(s.step&&at===s.l){
+     const py=groundAt(r,s.l-.1),top=F-max(s.a,py);
+     box(ctx,sx(at),top,3,abs(s.a-py)+4,'#ffd379');
+     for(let z=0;z<abs(s.a-py);z+=7)box(ctx,sx(at)+1,top+z,3,3,'#e27948')
+    }
+   }else{
+    for(let x=at;x<until;x+=3){
+     const h=round(groundAt(r,x)),w=min(3,until-x);
+     platform(sx(x),F-h,sx(x+w)-sx(x),x,false)
+    }
+   }
+   at=until
+  }
+ }
+ for(const hole of r.holes){
+  for(const x of [hole.left,hole.right]){
+   const y=F-groundAt(r,x),side=x===hole.left?-5:0;
+   box(ctx,sx(x)+side,y,5,15,'#ffca63');box(ctx,sx(x)+side+1,y+4,3,5,'#ef663d')
+  }
+  if(hole.safe)box(ctx,sx(hole.left),F-groundAt(r,hole.left),sx(hole.right)-sx(hole.left),2,'#b8ffefb0')
+ }
+}

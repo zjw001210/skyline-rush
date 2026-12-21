@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {Script} from 'node:vm';
-const order=['art','scenery','sprites','extras','frame','audio.js','difficulty','engine','controls'];
+const order=['art','scenery','sprites','extras','frame','audio.js','difficulty','terrain','engine','controls'];
 const js=order.map(name=>readFileSync(new URL('src/'+name,import.meta.url),'utf8')).join('\n');
 new Script(js);
 const html=readFileSync(new URL('src/top',import.meta.url),'utf8')+js+readFileSync(new URL('src/bottom',import.meta.url),'utf8');

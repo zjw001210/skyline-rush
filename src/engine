@@ -1,36 +1,47 @@
 // The runner stays at X. All level objects use distance along the track and height above the roof.
 function newRun(){
  const mode=profile.mode,config=difficulties[mode];
- const r={d:0,time:0,h:0,vy:0,ground:true,hang:.13,jumps:0,buffer:0,dash:0,cool:0,immune:0,shield:false,
+ const r={d:0,time:0,h:0,vy:0,ground:true,hang:.16,jumps:0,buffer:0,dash:0,cool:0,dashBuffer:0,immune:0,shield:false,
   mode,config,hp:config.hp,coins:0,energy:0,fever:0,flash:0,shake:0,kick:0,stage:0,stageFade:0,next:config.base*3.7,index:0,last:'',note:0,
-  previous:profile.records[mode],particles:[],ghosts:[],bridges:[],gems:0,kills:0,monsters:[],pickups:[],traps:[],holes:[],rand:rng(Date.now()),lastHint:'',speed:config.base,slow:0};
+  previous:profile.scores[mode],factor:profile.speed,score:0,wave:0,maxPack:0,bullets:[],terrain:[{l:-1000,u:610,a:0,b:0}],terrainEnd:610,terrainHeight:0,
+  particles:[],ghosts:[],bridges:[],gems:0,kills:0,monsters:[],pickups:[],traps:[],holes:[],rand:rng(Date.now()),lastHint:'',speed:config.base,slow:0};
  for(let i=0;i<6;i++)r.pickups.push({x:82+i*21,y:18,kind:'coin'});
  for(let i=0;i<3;i++)r.pickups.push({x:257+i*21,y:18,kind:'coin'});
  return r
 }
 function fillTrack(r){
+ extendTerrain(r);
  while(r.next<r.d+max(550,W+180)){
   const x=r.next,u=r.rand,i=r.index++,v=pace(x,r.mode),level=clamp((x-600)/6200,0,1),cfg=r.config;
-  const item=(x,y,kind='coin')=>r.pickups.push({x,y,kind});
-  const plan=['crate','patrol','hopper','flyer','charger','gap','diver','pad','bonus'];
-  let k=i<plan.length?plan[i]:i%13===7?'pad':i%13===8?'bonus':['patrol','hopper','flyer','charger','diver','gap','crate'][floor(u()*7)];
+  const item=(x,y,kind='coin',absolute=false)=>r.pickups.push({x,y:absolute?y:y+groundAt(r,x),kind});
+  const plan=['crate','patrol','hopper','charger','sentry','gap','diver','hunter','orbiter','pad','bonus'];
+  let k=i<plan.length?plan[i]:i%17===9?'pad':i%17===10?'bonus':[...monsterKinds,'gap','crate'][floor(u()*10)];
   if(k==='gap'&&r.last==='gap')k='patrol';
   r.last=k;
+  let packLength=0;
   if(k==='pad'){
    r.traps.push({kind:k,x});
-   const height=54;
+   const height=groundAt(r,x)+95;
    r.bridges.push({left:x+v*.8,right:x+v*2.37,y:height});
    for(let j=0;j<5;j++){
     const t=.20+.16*j;
-    item(x+v*t-12,round(21+366*t-300*t*t),'coin')
+    item(x+v*t-12,groundAt(r,x)+round(21+405*t-330*t*t),'coin',true)
    }
-   for(let j=0;j<6;j++)item(x+v*(.90+.256*j),height+17);
-   item(x+v*1.55,height+52);item(x+v*1.82,height+70,'gem');item(x+v*2.09,height+52)
+   for(let j=0;j<6;j++)item(x+v*(.90+.256*j),height+17,'coin',true);
+   item(x+v*1.55,height+52,'coin',true);item(x+v*1.82,height+70,'gem',true);item(x+v*2.09,height+52,'coin',true)
   }else if(k==='bonus'){
    for(let j=0;j<7;j++)item(x+(j-3)*19,19);
    for(let j=0;j<4;j++)item(x+(j-1.5)*18,85+15*sin(j*Math.PI/3),'coin')
   }else if(monsterKinds.includes(k)){
-   r.monsters.push(createMonster(k,x,r));
+   const cap=r.mode===0?2:r.mode===1?3:r.mode===2?4:5;
+   const count=i<3?1:i<8?1+Number(r.mode>0&&u()>.3):1+floor(u()*cap);
+   r.wave++;r.maxPack=max(r.maxPack,count);
+   for(let j=0;j<count;j++){
+    const type=j===0?k:monsterKinds[floor(u()*monsterKinds.length)];
+    const offset=j===0?0:packLength+v*(.38+u()*.26);
+    const enemy=createMonster(type,x+offset,r);enemy.wave=r.wave;enemy.pack=count;
+    r.monsters.push(enemy);packLength=offset
+   }
    if(k==='flyer'){for(let j=-2;j<=2;j++)item(x+j*20,18)}
    else for(let j=-2;j<=2;j++)item(x+j*.185*v,round(73-13*j*j));
    if(k==='hopper'||k==='diver')item(x,119,'gem');
@@ -45,11 +56,10 @@ function fillTrack(r){
    }
    if(i%5===1&&i>5)for(let j=-1;j<=1;j++)item(x+j*21,107-abs(j)*8);
   }
-  let delta=(lerpSpace(cfg,level)+u()*.32)*v;
+  let delta=(lerpSpace(cfg,level)+u()*.26)*v+packLength;
   if(i===0)delta=max(delta,v*2.45);
   if(k==='pad')delta=3.96*v;
-  if(k==='charger'||k==='diver'||k==='gap')delta=max(delta,1.87*v);
-  if(r.last==='hopper')delta=max(delta,1.72*v);
+  if(k==='gap')delta=max(delta,1.6*v);
   if(i>3&&i%cfg.heal===3)item(x+delta*.56,82,'life');
   else if(i>2&&i%cfg.shield===2)item(x+delta*.56,84,'shield');
   if(k!=='pad'&&delta>2.47*v&&i%2===0)for(let j=-1;j<=1;j++)item(x+delta/2+21*j,18);
@@ -73,11 +83,10 @@ function burst(x,y,color,n=8,speed=68){
 function jump(){
  if(state!=='play')return;
  const r=run;
- if(r.dash>.03){r.buffer=.22;return}
+ r.dash=0;
  const first=r.ground||r.hang>0;
- if(!first&&r.jumps>=2){r.buffer=.15;return}
- if(!first&&r.h<6&&r.vy<-100){r.buffer=.13;return}
- r.buffer=0;r.hang=0;r.jumps=first?1:2;r.ground=false;r.vy=first?267:231;
+ if(!first&&r.jumps>=2){r.buffer=.17;return}
+ r.buffer=0;r.hang=0;r.jumps=first?1:2;r.ground=false;r.vy=first?285:252;r.h+=.6;
  r.kick=first?0:.31;
  burst(r.d,r.h,first?'#9bdbff':'#61fff8',first?6:13);
  sound.play(first?'jump':'double')
@@ -85,8 +94,8 @@ function jump(){
 function dash(){
  if(state!=='play')return;
  const r=run;
- if(r.cool>0)return;
- r.cool=r.config.cool;r.dash=.44;r.vy=0;r.h=max(1,r.h);r.ghosts=[];r.ground=false;
+ if(r.cool>0){r.dashBuffer=.15;return}
+ r.dashBuffer=0;r.cool=r.config.cool;r.dash=.34;r.vy=0;r.h=max(groundAt(r,r.d)+1,r.h);r.ghosts=[];r.ground=false;
  burst(r.d,r.h+13,'#63f3ff',16,88);sound.play('dash')
 }
 function hit(fall){
@@ -101,7 +110,7 @@ function hit(fall){
   sound.play('hit');
   tell(fall?'自动救援  −1 ♥':'受到伤害  −1 ♥',1.16,'#ffb2c4')
  }
- r.immune=r.config.immune;r.jumps=1;r.hang=0;r.ground=false;r.h=fall?5:max(3,r.h);r.vy=fall?212:151
+ r.immune=r.config.immune;r.jumps=1;r.hang=0;r.ground=false;r.h=max(groundAt(r,r.d)+5,r.h);r.vy=fall?248:180
 }
 function pickup(o){
  const r=run;o.taken=true;
@@ -128,7 +137,8 @@ function tick(dt){
  const r=run;
  if(r.slow>0){r.slow=max(0,r.slow-dt);dt*=.48}
  r.time+=dt;
- for(const k of ['buffer','hang','cool','immune','dash','kick','flash','shake','note','stageFade','fever'])r[k]=max(0,r[k]-dt);
+ for(const k of ['buffer','hang','cool','immune','dash','dashBuffer','kick','flash','shake','note','stageFade','fever'])r[k]=max(0,r[k]-dt);
+ if(r.dashBuffer>0&&r.cool<=0)dash();
  const v=pace(r.d,r.mode);
  // Hold a consistent jump arc around the springboards, even during a coin rush.
  let boost=1;
@@ -139,32 +149,37 @@ function tick(dt){
    boost=min(boost,1+.18*clamp(outside/(.32*v),0,1))
   }
  }
- r.speed=v*(r.dash?1.72:boost);
+ r.speed=v*r.factor*(r.dash?1.92:boost);
  const was=r.d;
  const wasH=r.h;
+ const oldGround=groundAt(r,was);
  r.d+=r.speed*dt;
+ r.score+=(r.d-was)*r.factor*[1,1.4,1.9,2.5][r.mode]/10;
  fillTrack(r);
  const hole=r.holes.find(o=>r.d>o.left+4&&r.d<o.right-4);
  const immune=r.fever>0||r.dash>0||r.immune>0;
  if(hole&&immune)hole.safe=true;
+ const roof=groundAt(r,r.d);
+ if(r.dash){r.h=max(r.h,roof+1)}
  if(r.dash<=0){
   const below=hole&&!hole.safe;
   // One-way ledges only catch the player on descent from above.
   const ledge=r.bridges.find(b=>r.d>=b.left-3&&r.d<=b.right+3&&r.h>=b.y);
-  const surface=ledge?ledge.y:0,oldH=r.h;
-  r.vy-=600*dt;
+  const surface=ledge?ledge.y:roof,oldH=r.h;
+  if(r.ground&&abs(surface-oldGround)<9&&!below)r.h=surface;
+  r.vy-=660*dt;
   r.h+=r.vy*dt;
   if(!below&&r.h<=surface){
-   if(oldH<0&&r.h<-11&&r.vy<0&&!immune){
-    hit(true);if(state!=='play')return
+   if((oldH<surface-9||surface-oldGround>10)&&oldH<surface-7&&!immune){
+    hit(false);if(state!=='play')return
    }else{
     if(!r.ground&&r.vy<-128)burst(r.d,surface+1,'#9a8ef3',6,44);
-    r.h=surface;r.vy=0;r.jumps=0;r.ground=true;r.hang=.13;
+    r.h=surface;r.vy=0;r.jumps=0;r.ground=true;r.hang=.16;
     if(r.buffer>0)jump()
    }
   }else{
    r.ground=false;
-   if(r.h<-20&&below){hole.safe=true;hit(true);if(state!=='play')return}
+   if(r.h<roof-25&&below){hole.safe=true;hit(true);if(state!=='play')return}
 
   }
  }else if(r.dash<dt+.00001&&r.buffer>0){
@@ -173,15 +188,24 @@ function tick(dt){
  for(let o of r.traps){
   if(o.spent||abs(o.x-r.d)>14)continue;
   if(o.kind==='pad'){
-   if(r.h<9&&r.vy<=0&&!r.dash){
-    r.vy=366;r.h=6;r.jumps=1;r.hang=0;r.ground=false;o.spent=true;r.kick=.31;
+   const floor=groundAt(r,o.x);
+   if(r.h<floor+9&&r.vy<=0&&!r.dash){
+    r.vy=405;r.h=floor+6;r.jumps=1;r.hang=0;r.ground=false;o.spent=true;r.kick=.31;
     burst(r.d,r.h,'#62fff4',14);sound.play('double')
    }
-  }else if(r.h<(o.kind==='bot'?20:o.high?24:18)){
+  }else if(r.h<groundAt(r,o.x)+(o.kind==='bot'?20:o.high?32:21)){
    o.spent=true;burst(o.x,11,'#ff7845',14);
    if(!immune){hit(false);if(state!=='play')return}
   }
  }
+ for(const b of r.bullets){
+  b.x+=b.vx*dt;b.life-=dt;
+  if(abs(b.x-r.d)<10&&r.h+26>b.y-2&&r.h+2<b.y+3){
+   b.life=0;if(!r.immune&&!r.dash&&!r.fever){hit(false);if(state!=='play')return}
+  }
+  if(b.y<groundAt(r,b.x))b.life=0
+ }
+ r.bullets=r.bullets.filter(b=>b.life>0&&b.x>r.d-X-30);
  for(const o of r.monsters){
   if(o.dead)continue;
   moveMonster(o,dt,r);
@@ -220,11 +244,13 @@ function tick(dt){
  r.pickups=r.pickups.filter(o=>o.x>r.d-X-25&&!o.taken);
  r.bridges=r.bridges.filter(b=>b.right>r.d-X-10);
  r.holes=r.holes.filter(o=>o.right>r.d-X-25);
+ r.terrain=r.terrain.filter(o=>o.u>r.d-X-80);
  if(floor(r.d/2500)>r.stage){
   r.stage++;scene=r.stage%3;r.stageFade=.56;buildSky();buildCity();
   tell(['落日天台','星夜之城','破晓街区'][scene]+'  ·  '+(r.stage*250)+' m',1.65,'#ffecb1')
  }
  if(floor(r.d/10)>profile.records[r.mode])profile.records[r.mode]=floor(r.d/10);
+ if(floor(r.score)>profile.scores[r.mode])profile.scores[r.mode]=floor(r.score);
  if(floor(r.d/300)!==floor(was/300))save()
 }
 function drawRun(){
@@ -235,26 +261,13 @@ function drawRun(){
  box(ctx,0,F-125,W,132,grad(ctx,F-125,130,[[0,'#100c3000'],[1,'#0d092f60']]));
  const sx=q=>round(X+q-pos);
  // Break the continuous roof at each gap, keeping the surface pattern in world coordinates.
- let anchor=floor((pos-X)/128)*128-128;
- for(const gap of [...r.holes,{left:ceil(pos+W)+30,right:Infinity}]){
-  const x=sx(anchor),end=sx(gap.left);
-  if(end>0&&x<W&&end>x){
-   let start=ceil((anchor+36)/330)*330;
-   for(let f=start;f+90<gap.left;f+=330){
-    if(sx(f)>W||sx(f)<-100)continue;
-    fence(sx(f),F,72);
-    if(f%660===0)vent(sx(f+18),F)
-   }
-   platform(x,F,end-x,anchor);
-   if(gap.safe&&end<W)box(ctx,end,F,sx(gap.right)-end,2,'#7ffff9aa')
-  }
-  anchor=gap.right
- }
+ drawTerrain(r,sx);
  fadeGround();
  for(const b of r.bridges)if(sx(b.left)<W)skyBridge(sx(b.left),sx(b.right),b.y);
- for(const o of r.traps)if(!o.spent&&sx(o.x)<W+20)hazard(o,sx(o.x),F,t);
+ for(const o of r.traps)if(!o.spent&&sx(o.x)<W+20)hazard(o,sx(o.x),F-groundAt(r,o.x),t);
  for(const o of r.monsters)if(!o.dead&&sx(o.x)<W+32&&sx(o.x)>-32)monsterSprite(ctx,o,sx(o.x),F,t);
  for(const o of r.pickups)if(sx(o.x)<W+20)prize(o,sx(o.x),F-o.y+sin(t*4+o.x)*1.15,t);
+ for(const b of r.bullets){glow(ctx,sx(b.x),F-b.y,7,'#ff7152b0');box(ctx,sx(b.x)-4,F-b.y-2,8,4,'#ffa251');box(ctx,sx(b.x)-3,F-b.y-1,3,2,'#fff9bf')}
  for(const e of r.particles){
   ctx.globalAlpha=clamp(1.8*e.ttl/e.total,0,1);
   box(ctx,sx(e.x),F-e.y,e.size,e.size,e.color)

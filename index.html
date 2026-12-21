@@ -196,8 +196,8 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 #levels h1{margin-bottom:17px}
 #levels .columnLabels{display:flex;justify-content:space-between;font-size:12px;color:#b1a3d6;padding:0 12px;letter-spacing:0}
 #levels .columnLabels span:nth-child(2){margin-left:10px}
-#enemies{width:min(740px,100%)}
-#enemyList{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:17px 0 21px}
+#enemies{width:min(840px,100%)}
+#enemyList{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:17px 0 21px}
 .enemy{border-top:2px solid #78679d;padding-top:8px;text-align:center;font-size:14px;letter-spacing:0}
 .enemy canvas{width:100%;max-width:140px;height:auto;margin:0 auto 9px}
 .enemy span{display:block;color:#cec4eb;font-size:13px;margin-top:6px}
@@ -211,6 +211,16 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 @media(max-width:600px){#enemyList{grid-template-columns:1fr;gap:4px;margin-top:6px}.enemy{display:grid;grid-template-columns:70px 1fr 1fr;align-items:center;padding:3px 0;font-size:15px;text-align:left}.enemy canvas{width:70px;margin:0}.enemy span{margin:0;text-align:right}#playHint{font-size:13px}#modeOptions button{min-height:54px}}
 @media(max-width:360px){#modeOptions button{padding:9px;gap:5px}#modeOptions button strong{font-size:17px}#modeOptions button span,#modeOptions button small{font-size:12px}#vitals{font-size:14px}}
 @media(max-height:560px) and (orientation:landscape){#modeChoice{top:58.5%;min-height:32px;font-size:13px;padding:8px 17px;min-width:146px}#modeOptions{grid-template-columns:1fr 1fr;margin:9px 0 12px}#levels{width:min(590px,100%)}#modeOptions button{min-height:55px;padding:8px}#modeOptions button strong{font-size:17px}#modeOptions button small{font-size:12px}#levels .columnLabels{display:none}#enemyList{grid-template-columns:repeat(5,1fr)}.enemy{display:block;text-align:center}.enemy canvas{width:70px}.enemy span{text-align:center;font-size:12px}#distance{font-size:24px}#modeTag{font-size:11px;top:calc(100% + 4px)}#playHint{font-size:13px}}
+.speedSettings{border-top:1px solid #887aab;margin:10px 0 14px;padding:13px 0 0;text-align:left;letter-spacing:0}
+.speedSettings label{display:flex;justify-content:space-between;font-size:16px;color:#bdf6ff;align-items:center}
+.speedSettings output{color:#ffe066;font-family:ui-monospace,monospace;font-size:20px}
+.speedSettings input{display:block;width:100%;height:34px;accent-color:#ffdb4a;margin:3px 0;touch-action:pan-x;cursor:pointer}
+.speedScale{display:flex;justify-content:space-between;color:#b3a8cf;font-size:12px}
+#modeTag{white-space:nowrap;font-size:12px}
+#help{max-height:calc(100dvh - 40px);overflow:auto;touch-action:pan-y}
+#levels .columnLabels{font-size:11px}
+@media(max-width:600px){#enemyList{grid-template-columns:1fr 1fr}.enemy{display:block;text-align:center;font-size:13px}.enemy canvas{margin:0 auto;width:64px}.enemy span{text-align:center;font-size:11px}}
+@media(max-height:560px) and (orientation:landscape){#enemyList{grid-template-columns:repeat(4,1fr);gap:5px;margin:5px 0}.enemy canvas{width:52px}.enemy{font-size:12px;padding:0}.enemy span{font-size:10px}#enemies{width:min(740px,94vw)}#enemies h1{font-size:20px}.speedSettings{margin:7px 0;padding-top:7px}.speedSettings input{height:25px}.speedSettings output{font-size:16px}.speedSettings label{font-size:13px}#levels{padding:12px 20px}#modeOptions button{min-height:44px}#levels h1{font-size:21px;margin-bottom:6px}#modeOptions{gap:7px;margin:7px 0}#rest{padding-block:13px}#rest h1{font-size:21px;margin-bottom:6px}#rest .block{margin-top:9px;min-height:35px}}
 </style>
 </head>
 <body>
@@ -218,11 +228,11 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 <canvas id="world" aria-label="城市屋顶跑酷，按空格或轻触跳跃，再次跳跃可以二段跳，Shift 键冲刺"></canvas>
 <div id="top">
   <div class="stats lobby">
-    <div class="stat" aria-label="最佳距离"><svg data-icon="trophy"></svg><span class="label">最佳</span><canvas class="num" id="best"></canvas><span class="unit">m</span></div>
+    <div class="stat" aria-label="最佳积分"><svg data-icon="trophy"></svg><span class="label">最佳</span><canvas class="num" id="best"></canvas><span class="unit">分</span></div>
     <div class="stat" aria-label="拥有金币"><svg data-icon="coin"></svg><canvas class="num" id="bank"></canvas></div>
   </div>
   <div class="live" id="vitals"><div id="hearts"></div><div id="meter" aria-label="无敌能量"><div id="charge"></div></div></div>
-  <div class="live" id="distance"><canvas id="meters" class="num"></canvas><b>m</b><span id="modeTag"></span></div>
+  <div class="live" id="distance"><canvas id="meters" class="num"></canvas><b>分</b><span id="modeTag"></span></div>
   <div class="tools">
     <button class="icon lobby" id="outfit" aria-label="角色换装" title="角色换装"><svg data-icon="shirt"></svg><i></i></button>
     <button class="icon lobby" id="audio" aria-label="声音" title="声音开关"><svg data-icon="sound"></svg></button>
@@ -236,7 +246,7 @@ svg{shape-rendering:crispEdges;fill:currentColor}
  <canvas id="english" aria-label="SKYLINE RUSH" role="img"></canvas>
 </div>
 <div id="startBox" class="lobby"><button id="start" class="block gold" aria-label="开始游戏"><span class="shine"></span><svg data-icon="play"></svg><canvas id="startText"></canvas></button></div>
-<button id="modeChoice" class="chip lobby" aria-label="调整难度">难度  进阶</button>
+<button id="modeChoice" class="chip lobby" aria-label="难度和速度">进阶 · 1.00×</button>
 <div id="guide" class="lobby">
  <span class="hotkey onlyDesktop"><span class="key">空格</span>跳跃</span>
  <span class="hotkey onlyDesktop"><span class="key">空格 ×2</span>二段跳</span>
@@ -256,7 +266,8 @@ svg{shape-rendering:crispEdges;fill:currentColor}
   <div class="how">
    <b>跳跃</b><span>轻触或按空格，跟着金币跳过缺口和路障。空中还能再跳一次。</span>
    <b>冲刺</b><span>点左下角或按 Shift，短暂无敌，可击败怪物。各难度有独立的冷却时间。</span>
-   <b>踩踏</b><span>从上方落到怪物头上，可以击败它并反弹。冲锋和俯冲会先亮出感叹号。</span>
+   <b>踩踏</b><span>落到怪物头上可以反弹。随机怪群会巡逻、追击、弹射和俯冲，留意蓄力预警。</span>
+   <b>积分</b><span>跑动距离 × 难度倍率 × 当前速度。暂停时可以调速，仅影响之后的积分。</span>
    <b>闪电模式</b><span>金币攒满能量条后，自动开启短暂无敌并吸金。各难度分别计分。</span>
    <b>空中路线</b><span>踩上蓝色弹板，落到空中平台后再跳，摘到蓝星可得 10 枚金币。</span>
    <b>道具</b><span>粉心补血，蓝盾挡一次伤害。金币能在衣橱解锁新造型。</span>
@@ -279,6 +290,7 @@ svg{shape-rendering:crispEdges;fill:currentColor}
   <h1>游戏暂停</h1>
   <div class="money"><svg data-icon="coin"></svg><span id="restCount"></span></div>
   <p id="restTip"></p>
+  <div class="speedSettings"><label for="speedRest">跑速<output id="speedValueRest">1.00×</output></label><input id="speedRest" type="range" min="0.75" max="2" step="0.05" value="1" aria-label="本局速度"><div class="speedScale"><span>0.75×</span><span id="speedBonusRest"></span><span>2.00×</span></div></div>
   <button class="block gold" id="resume">继续奔跑</button>
   <button class="block" id="changeMode">调整难度并重开</button>
   <div class="row"><button class="block" id="mute">声音开</button><button class="block" id="homePause">回到首页</button></div>
@@ -286,8 +298,9 @@ svg{shape-rendering:crispEdges;fill:currentColor}
  <section class="panel" role="dialog" aria-modal="true" aria-labelledby="levelsTitle" id="levels" hidden>
   <button class="close" aria-label="关闭"><svg data-icon="x"></svg></button>
   <h1 id="levelsTitle">选择难度</h1>
-  <div class="columnLabels"><span>难度</span><span>生命 · 冲刺冷却</span><span>最佳距离</span></div>
+  <div class="columnLabels"><span>难度</span><span>生命 · 冲刺冷却</span><span>最高积分</span></div>
   <div id="modeOptions" role="radiogroup" aria-label="难度"></div>
+  <div class="speedSettings"><label for="speedMenu">跑速<output id="speedValueMenu">1.00×</output></label><input id="speedMenu" type="range" min="0.75" max="2" step="0.05" value="1" aria-label="初始速度"><div class="speedScale"><span>0.75×</span><span id="speedBonusMenu"></span><span>2.00×</span></div></div>
   <button class="block gold" id="modeConfirm">使用进阶</button>
  </section>
  <section class="panel" role="dialog" aria-modal="true" aria-labelledby="enemiesTitle" id="enemies" hidden>
@@ -299,12 +312,15 @@ svg{shape-rendering:crispEdges;fill:currentColor}
    <div class="enemy"><canvas width="70" height="52"></canvas><b>波浪蝙蝠</b><span>波浪飞行</span></div>
    <div class="enemy"><canvas width="70" height="52"></canvas><b>冲锋甲虫</b><span>蓄力冲锋</span></div>
    <div class="enemy"><canvas width="70" height="52"></canvas><b>俯冲猎鹰</b><span>俯冲后折返</span></div>
+   <div class="enemy"><canvas width="70" height="52"></canvas><b>弹射守卫</b><span>预警后射击</span></div>
+   <div class="enemy"><canvas width="70" height="52"></canvas><b>跃击追猎者</b><span>向前跃击</span></div>
+   <div class="enemy"><canvas width="70" height="52"></canvas><b>环绕电球</b><span>环形轨迹</span></div>
   </div>
   <button class="block gold closeIt">返回</button>
  </section>
  <section class="panel" role="dialog" aria-modal="true" id="results" hidden>
   <h1 id="finishText">本次成绩</h1>
-  <div class="n"><span id="finalScore">0</span><small> m</small></div>
+  <div class="n"><span id="finalScore">0</span><small> 分</small></div>
   <div class="money"><svg data-icon="coin"></svg><span id="made">+0</span></div>
   <p id="recordLine"></p>
   <div class="row"><button class="block" id="homeOver">回到首页</button><button class="block gold" id="again">再跑一次</button></div>
@@ -763,7 +779,7 @@ function hazard(o,x,y,t){
   }
   b(-1,-25+z,2,5,'#35153f');b(-2,-26+z,4,3,'#ff5b54');return
  }
- const size=o.high?27:21;
+ const size=o.high?38:24;
  b(-11,-size,22,size,'#240f36');b(-9,-size+2,18,size-4,'#d53252');b(-9,-size+2,18,2,'#ff9475');
  b(-7,-size+4,14,size-9,'#601c46');
  for(let i=0;i<4;i++)line(c,x-9+i*5,y-2,x-7+i*5,y-4,'#ffab3e',2);
@@ -878,10 +894,10 @@ function gem(x,y,t){
  star(ctx,x-9,y+5,'#fff',1)
 }
 
-let profile={best:0,coins:0,skin:0,owned:[0],audio:true,mode:1,records:[0,0,0,0]};
-const SAVE='skyline-rush-monsters-v2';
+let profile={best:0,coins:0,skin:0,owned:[0],audio:true,mode:1,speed:1,records:[0,0,0,0],scores:[0,0,0,0]};
+const SAVE='skyline-rush-monsters-v3';
 try{
- const s=JSON.parse(localStorage.getItem(SAVE)||localStorage.getItem('skyline-rush-profile-v1')||'{}');
+ const s=JSON.parse(localStorage.getItem(SAVE)||localStorage.getItem('skyline-rush-monsters-v2')||localStorage.getItem('skyline-rush-profile-v1')||'{}');
  if(Number.isSafeInteger(s.best)&&s.best>=0)profile.best=s.best;
  if(Number.isSafeInteger(s.coins)&&s.coins>=0)profile.coins=s.coins;
  if(Array.isArray(s.owned))profile.owned=[...new Set([0,...s.owned.filter(n=>Number.isInteger(n)&&skins[n])])];
@@ -889,10 +905,12 @@ try{
  profile.audio=s.audio!==false;
  if(Number.isInteger(s.mode)&&s.mode>=0&&s.mode<4)profile.mode=s.mode;
  if(Array.isArray(s.records)&&s.records.length===4)profile.records=s.records.map(n=>Number.isSafeInteger(n)&&n>=0?n:0)
+ if(Array.isArray(s.scores)&&s.scores.length===4)profile.scores=s.scores.map(n=>Number.isSafeInteger(n)&&n>=0?n:0);
+ if(Number.isFinite(s.speed)&&s.speed>=.75&&s.speed<=2)profile.speed=s.speed;
 }catch(_){}
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(profile))}catch(_){}}
 function stats(){
- number($('best'),profile.records[profile.mode]);number($('bank'),profile.coins);
+ number($('best'),profile.scores[profile.mode]);number($('bank'),profile.coins);
  $('outfit').classList.toggle('alert',skins.some((s,i)=>!profile.owned.includes(i)&&s.price<=profile.coins))
 }
 function resize(){
@@ -1075,26 +1093,27 @@ const sound = (() => {
 
 const difficulties=[
  {name:'休闲',color:'#69efcc',base:112,cap:153,spacing:2.55,minSpace:2.05,hp:4,cool:2.7,goal:26,fever:4.8,immune:1.55,warning:.76,heal:7,shield:8},
- {name:'进阶',color:'#ffdd54',base:133,cap:182,spacing:2.13,minSpace:1.68,hp:3,cool:3.3,goal:32,fever:3.5,immune:1.22,warning:.66,heal:10,shield:12},
- {name:'困难',color:'#ff9c65',base:155,cap:210,spacing:1.91,minSpace:1.48,hp:3,cool:3.8,goal:40,fever:2.7,immune:1.05,warning:.59,heal:14,shield:16},
- {name:'极限',color:'#ff6597',base:177,cap:235,spacing:1.74,minSpace:1.32,hp:2,cool:4.3,goal:48,fever:2.2,immune:.92,warning:.53,heal:18,shield:20}
+ {name:'进阶',color:'#ffdd54',base:143,cap:196,spacing:1.88,minSpace:1.38,hp:3,cool:3.3,goal:38,fever:2.7,immune:1.08,warning:.60,heal:13,shield:15},
+ {name:'困难',color:'#ff9c65',base:165,cap:220,spacing:1.70,minSpace:1.18,hp:3,cool:3.8,goal:47,fever:2.2,immune:.95,warning:.53,heal:17,shield:21},
+ {name:'极限',color:'#ff6597',base:189,cap:250,spacing:1.55,minSpace:1.02,hp:2,cool:4.3,goal:58,fever:1.7,immune:.82,warning:.47,heal:24,shield:28}
 ];
-const monsterKinds=['patrol','hopper','flyer','charger','diver'];
-const monsterNames={patrol:'巡逻螳螂',hopper:'弹跳软泥',flyer:'波浪蝙蝠',charger:'冲锋甲虫',diver:'俯冲猎鹰'};
+const monsterKinds=['patrol','hopper','flyer','charger','diver','sentry','hunter','orbiter'];
+const monsterNames={patrol:'巡逻螳螂',hopper:'弹跳软泥',flyer:'波浪蝙蝠',charger:'冲锋甲虫',diver:'俯冲猎鹰',sentry:'弹射守卫',hunter:'跃击追猎者',orbiter:'环绕电球'};
 function pace(d,mode=run?run.mode:profile.mode){const m=difficulties[mode];return m.base+(m.cap-m.base)*(1-Math.exp(-d/4700))}
-function createMonster(kind,x,r){return {kind,anchor:x,x,h:0,w:10,height:21,t:0,phase:r.rand()*TAU,active:false,dead:false,warn:false}}
+function createMonster(kind,x,r){return {kind,anchor:x,x,h:0,w:10,height:21,t:0,phase:r.rand()*TAU,variant:r.rand(),active:false,dead:false,warn:false,shots:0}}
 function moveMonster(o,dt,r){
  const v=pace(r.d,r.mode),m=r.config;
- if(!o.active&&o.anchor-r.d<v*1.21){o.active=true;o.t=0}
+ if(!o.active&&o.anchor-r.d<v*max(1.3,r.factor*1.18)){o.active=true;o.t=0}
  if(o.active)o.t+=dt;
  const t=o.t,p=o.phase;
  o.warn=false;
- if(o.kind==='patrol'){o.x=o.anchor+sin(t*3.25+p)*17;o.h=0;o.w=11;o.height=21}
+ const variant=o.variant||0;
+ if(o.kind==='patrol'){o.x=o.anchor+sin(t*(3.25+variant)+p)*(17+15*variant);o.h=0;o.w=11;o.height=21}
  if(o.kind==='hopper'){
-  const z=mod(t+p*.16,1.42)/1.42;
-  o.x=o.anchor+sin(t*2.7+p)*13;o.h=57*(1-(2*z-1)**2);o.w=10;o.height=18
+  const period=1.1+variant*.46,z=mod(t+p*.16,period)/period;
+  o.x=o.anchor+sin(t*2.7+p)*21;o.h=(42+39*variant)*(1-(2*z-1)**2);o.w=10;o.height=18
  }
- if(o.kind==='flyer'){o.x=o.anchor+sin(t*2.8+p)*18;o.h=51+sin(t*4.2+p)*19;o.w=11;o.height=15}
+ if(o.kind==='flyer'){o.x=o.anchor+sin(t*2.8+p)*25;o.h=50+sin(t*(3.6+variant*2)+p)*25;o.w=11;o.height=15}
  if(o.kind==='charger'){
   o.warn=o.active&&t<m.warning;
   o.x=o.anchor-min(max(0,t-m.warning)*v*.67,v*.52);o.h=0;o.w=12;o.height=23
@@ -1104,10 +1123,28 @@ function moveMonster(o,dt,r){
   const f=clamp((t-m.warning)/.36,0,1),back=clamp((t-m.warning-.58)/.4,0,1);
   o.x=o.anchor-f*v*.22+back*13;o.h=76-f*73+back*61;o.w=11;o.height=18
  }
+ if(o.kind==='sentry'){
+  o.x=o.anchor;o.h=0;o.w=12;o.height=27;
+  const fire=m.warning+.18+o.shots*(1.14-r.mode*.06);
+  o.warn=o.active&&t<fire&&t>fire-.48;
+  if(o.active&&t>=fire&&o.shots<(r.mode<2?1:2)&&o.x>r.d-15&&dt){
+   o.shots++;r.bullets.push({x:o.x-14,y:groundAt(r,o.x)+14,vx:-115-r.mode*25,life:2.1});
+  }
+ }
+ if(o.kind==='hunter'){
+  o.warn=o.active&&t<m.warning;
+  const z=max(0,t-m.warning),f=clamp(z/.7,0,1);
+  o.x=o.anchor-f*v*.75;o.h=70*4*f*(1-f);o.w=12;o.height=22
+ }
+ if(o.kind==='orbiter'){
+  const a=t*(2.6+variant*1.3)+p;
+  o.x=o.anchor+cos(a)*34;o.h=46+sin(a)*34;o.w=10;o.height=19
+ }
+ o.h+=groundAt(r,o.x)
 }
 function monsterSprite(c,o,x,ground,t){
  const y=round(ground-o.h),a=o.active?o.t:t*.25;
- const palette={patrol:['#152d35','#34cea6','#b5ffe4'],hopper:['#25113f','#b060ed','#f6b4ff'],flyer:['#101b41','#5377f2','#90eaff'],charger:['#3a1521','#ff8432','#ffe765'],diver:['#391029','#f75282','#fff1b1']}[o.kind];
+ const palette={patrol:['#152d35','#34cea6','#b5ffe4'],hopper:['#25113f','#b060ed','#f6b4ff'],flyer:['#101b41','#5377f2','#90eaff'],charger:['#3a1521','#ff8432','#ffe765'],diver:['#391029','#f75282','#fff1b1'],sentry:['#241a33','#c7bfe8','#ff6597'],hunter:['#291d16','#dccc40','#fbffb9'],orbiter:['#141c35','#65d0ff','#ecffff']}[o.kind];
  const [edge,body,shine]=palette;
  c.save();c.translate(round(x),y);
  const b=(u,v,w,h,col)=>box(c,u,v,w,h,col);
@@ -1116,7 +1153,15 @@ function monsterSprite(c,o,x,ground,t){
   glow(c,0,-14,23,body+'7b');b(-2,-o.height-17,4,8,beat?'#fff8c7':'#ffbb49');b(-2,-o.height-6,4,3,'#fff7c9');
   for(let j=-3;j<=3;j++)b(j*7-2,2,4,1,body)
  }
- if(o.kind==='flyer'||o.kind==='diver'){
+ if(o.kind==='orbiter'){
+  for(let j=0;j<18;j++){const a=TAU*j/18+t*6;b(cos(a)*14-1,-10+sin(a)*14,2,2,j%2?body:shine)}
+  b(-7,-20,14,20,edge);b(-10,-17,20,14,edge);b(-7,-18,14,16,body);b(-8,-15,16,10,body);
+  b(-5,-13,10,6,edge);b(-2,-13,4,6,shine);b(-4,-17,4,2,'#fff')
+ }else if(o.kind==='sentry'){
+  b(-13,-5,26,5,edge);b(-11,-26,22,23,edge);b(-9,-24,18,20,body);
+  b(-13,-22,26,4,shine);b(-8,-14,16,7,edge);b(-16,-14,11,7,edge);b(-15,-13,8,3,shine);
+  b(-2,-19,5,3,o.warn?'#fff746':'#ed5483');b(6,-9,2,3,shine)
+ }else if(o.kind==='flyer'||o.kind==='diver'){
   const wing=round(sin(a*15)*7);
   for(const side of [-1,1]){
    for(let j=0;j<14;j++){
@@ -1154,39 +1199,101 @@ function defeat(o,stomp=false){
  if(stomp){r.vy=231;r.h=o.h+o.height+2;r.ground=false;r.hang=0;r.jumps=1;r.kick=.23}
 }
 
+function groundAt(r,x){
+ const a=r.terrain?.find(s=>x>=s.l&&x<s.u);
+ if(!a)return 0;
+ return a.a+(a.b-a.a)*clamp((x-a.l)/(a.u-a.l),0,1)
+}
+function extendTerrain(r){
+ const u=r.rand,v=pace(r.d,r.mode);
+ while(r.terrainEnd<r.d+max(W+1500,2100)){
+  const x=r.terrainEnd,last=r.terrainHeight;
+  const ramp=u()<.5,len=round(v*(.8+u()*1.2));
+  let next=round(clamp(last+(u()<.52?1:-1)*(16+r.mode*4+u()*17),-25,66));
+  if(abs(next-last)<12)next=last>10?last-25:last+25;
+  r.terrain.push({l:x,u:x+len,a:ramp?last:next,b:next,step:!ramp});
+  r.terrainEnd=x+len;r.terrainHeight=next
+ }
+}
+function drawTerrain(r,sx){
+ const start=r.d-X-10,end=r.d+W-X+10;
+ for(const s of r.terrain){
+  const a=max(start,s.l),b=min(end,s.u);if(a>=b)continue;
+  let at=a;
+  while(at<b){
+   const hole=r.holes.find(g=>at>=g.left&&at<g.right);
+   if(hole){at=hole.right;continue}
+   const next=r.holes.find(g=>g.left>at&&g.left<b);
+   const until=min(b,next?next.left:Infinity);
+   if(s.a===s.b){
+    platform(sx(at),F-s.a,sx(until)-sx(at),at,false);
+    if(s.step&&at===s.l){
+     const py=groundAt(r,s.l-.1),top=F-max(s.a,py);
+     box(ctx,sx(at),top,3,abs(s.a-py)+4,'#ffd379');
+     for(let z=0;z<abs(s.a-py);z+=7)box(ctx,sx(at)+1,top+z,3,3,'#e27948')
+    }
+   }else{
+    for(let x=at;x<until;x+=3){
+     const h=round(groundAt(r,x)),w=min(3,until-x);
+     platform(sx(x),F-h,sx(x+w)-sx(x),x,false)
+    }
+   }
+   at=until
+  }
+ }
+ for(const hole of r.holes){
+  for(const x of [hole.left,hole.right]){
+   const y=F-groundAt(r,x),side=x===hole.left?-5:0;
+   box(ctx,sx(x)+side,y,5,15,'#ffca63');box(ctx,sx(x)+side+1,y+4,3,5,'#ef663d')
+  }
+  if(hole.safe)box(ctx,sx(hole.left),F-groundAt(r,hole.left),sx(hole.right)-sx(hole.left),2,'#b8ffefb0')
+ }
+}
+
 // The runner stays at X. All level objects use distance along the track and height above the roof.
 function newRun(){
  const mode=profile.mode,config=difficulties[mode];
- const r={d:0,time:0,h:0,vy:0,ground:true,hang:.13,jumps:0,buffer:0,dash:0,cool:0,immune:0,shield:false,
+ const r={d:0,time:0,h:0,vy:0,ground:true,hang:.16,jumps:0,buffer:0,dash:0,cool:0,dashBuffer:0,immune:0,shield:false,
   mode,config,hp:config.hp,coins:0,energy:0,fever:0,flash:0,shake:0,kick:0,stage:0,stageFade:0,next:config.base*3.7,index:0,last:'',note:0,
-  previous:profile.records[mode],particles:[],ghosts:[],bridges:[],gems:0,kills:0,monsters:[],pickups:[],traps:[],holes:[],rand:rng(Date.now()),lastHint:'',speed:config.base,slow:0};
+  previous:profile.scores[mode],factor:profile.speed,score:0,wave:0,maxPack:0,bullets:[],terrain:[{l:-1000,u:610,a:0,b:0}],terrainEnd:610,terrainHeight:0,
+  particles:[],ghosts:[],bridges:[],gems:0,kills:0,monsters:[],pickups:[],traps:[],holes:[],rand:rng(Date.now()),lastHint:'',speed:config.base,slow:0};
  for(let i=0;i<6;i++)r.pickups.push({x:82+i*21,y:18,kind:'coin'});
  for(let i=0;i<3;i++)r.pickups.push({x:257+i*21,y:18,kind:'coin'});
  return r
 }
 function fillTrack(r){
+ extendTerrain(r);
  while(r.next<r.d+max(550,W+180)){
   const x=r.next,u=r.rand,i=r.index++,v=pace(x,r.mode),level=clamp((x-600)/6200,0,1),cfg=r.config;
-  const item=(x,y,kind='coin')=>r.pickups.push({x,y,kind});
-  const plan=['crate','patrol','hopper','flyer','charger','gap','diver','pad','bonus'];
-  let k=i<plan.length?plan[i]:i%13===7?'pad':i%13===8?'bonus':['patrol','hopper','flyer','charger','diver','gap','crate'][floor(u()*7)];
+  const item=(x,y,kind='coin',absolute=false)=>r.pickups.push({x,y:absolute?y:y+groundAt(r,x),kind});
+  const plan=['crate','patrol','hopper','charger','sentry','gap','diver','hunter','orbiter','pad','bonus'];
+  let k=i<plan.length?plan[i]:i%17===9?'pad':i%17===10?'bonus':[...monsterKinds,'gap','crate'][floor(u()*10)];
   if(k==='gap'&&r.last==='gap')k='patrol';
   r.last=k;
+  let packLength=0;
   if(k==='pad'){
    r.traps.push({kind:k,x});
-   const height=54;
+   const height=groundAt(r,x)+95;
    r.bridges.push({left:x+v*.8,right:x+v*2.37,y:height});
    for(let j=0;j<5;j++){
     const t=.20+.16*j;
-    item(x+v*t-12,round(21+366*t-300*t*t),'coin')
+    item(x+v*t-12,groundAt(r,x)+round(21+405*t-330*t*t),'coin',true)
    }
-   for(let j=0;j<6;j++)item(x+v*(.90+.256*j),height+17);
-   item(x+v*1.55,height+52);item(x+v*1.82,height+70,'gem');item(x+v*2.09,height+52)
+   for(let j=0;j<6;j++)item(x+v*(.90+.256*j),height+17,'coin',true);
+   item(x+v*1.55,height+52,'coin',true);item(x+v*1.82,height+70,'gem',true);item(x+v*2.09,height+52,'coin',true)
   }else if(k==='bonus'){
    for(let j=0;j<7;j++)item(x+(j-3)*19,19);
    for(let j=0;j<4;j++)item(x+(j-1.5)*18,85+15*sin(j*Math.PI/3),'coin')
   }else if(monsterKinds.includes(k)){
-   r.monsters.push(createMonster(k,x,r));
+   const cap=r.mode===0?2:r.mode===1?3:r.mode===2?4:5;
+   const count=i<3?1:i<8?1+Number(r.mode>0&&u()>.3):1+floor(u()*cap);
+   r.wave++;r.maxPack=max(r.maxPack,count);
+   for(let j=0;j<count;j++){
+    const type=j===0?k:monsterKinds[floor(u()*monsterKinds.length)];
+    const offset=j===0?0:packLength+v*(.38+u()*.26);
+    const enemy=createMonster(type,x+offset,r);enemy.wave=r.wave;enemy.pack=count;
+    r.monsters.push(enemy);packLength=offset
+   }
    if(k==='flyer'){for(let j=-2;j<=2;j++)item(x+j*20,18)}
    else for(let j=-2;j<=2;j++)item(x+j*.185*v,round(73-13*j*j));
    if(k==='hopper'||k==='diver')item(x,119,'gem');
@@ -1201,11 +1308,10 @@ function fillTrack(r){
    }
    if(i%5===1&&i>5)for(let j=-1;j<=1;j++)item(x+j*21,107-abs(j)*8);
   }
-  let delta=(lerpSpace(cfg,level)+u()*.32)*v;
+  let delta=(lerpSpace(cfg,level)+u()*.26)*v+packLength;
   if(i===0)delta=max(delta,v*2.45);
   if(k==='pad')delta=3.96*v;
-  if(k==='charger'||k==='diver'||k==='gap')delta=max(delta,1.87*v);
-  if(r.last==='hopper')delta=max(delta,1.72*v);
+  if(k==='gap')delta=max(delta,1.6*v);
   if(i>3&&i%cfg.heal===3)item(x+delta*.56,82,'life');
   else if(i>2&&i%cfg.shield===2)item(x+delta*.56,84,'shield');
   if(k!=='pad'&&delta>2.47*v&&i%2===0)for(let j=-1;j<=1;j++)item(x+delta/2+21*j,18);
@@ -1229,11 +1335,10 @@ function burst(x,y,color,n=8,speed=68){
 function jump(){
  if(state!=='play')return;
  const r=run;
- if(r.dash>.03){r.buffer=.22;return}
+ r.dash=0;
  const first=r.ground||r.hang>0;
- if(!first&&r.jumps>=2){r.buffer=.15;return}
- if(!first&&r.h<6&&r.vy<-100){r.buffer=.13;return}
- r.buffer=0;r.hang=0;r.jumps=first?1:2;r.ground=false;r.vy=first?267:231;
+ if(!first&&r.jumps>=2){r.buffer=.17;return}
+ r.buffer=0;r.hang=0;r.jumps=first?1:2;r.ground=false;r.vy=first?285:252;r.h+=.6;
  r.kick=first?0:.31;
  burst(r.d,r.h,first?'#9bdbff':'#61fff8',first?6:13);
  sound.play(first?'jump':'double')
@@ -1241,8 +1346,8 @@ function jump(){
 function dash(){
  if(state!=='play')return;
  const r=run;
- if(r.cool>0)return;
- r.cool=r.config.cool;r.dash=.44;r.vy=0;r.h=max(1,r.h);r.ghosts=[];r.ground=false;
+ if(r.cool>0){r.dashBuffer=.15;return}
+ r.dashBuffer=0;r.cool=r.config.cool;r.dash=.34;r.vy=0;r.h=max(groundAt(r,r.d)+1,r.h);r.ghosts=[];r.ground=false;
  burst(r.d,r.h+13,'#63f3ff',16,88);sound.play('dash')
 }
 function hit(fall){
@@ -1257,7 +1362,7 @@ function hit(fall){
   sound.play('hit');
   tell(fall?'自动救援  −1 ♥':'受到伤害  −1 ♥',1.16,'#ffb2c4')
  }
- r.immune=r.config.immune;r.jumps=1;r.hang=0;r.ground=false;r.h=fall?5:max(3,r.h);r.vy=fall?212:151
+ r.immune=r.config.immune;r.jumps=1;r.hang=0;r.ground=false;r.h=max(groundAt(r,r.d)+5,r.h);r.vy=fall?248:180
 }
 function pickup(o){
  const r=run;o.taken=true;
@@ -1284,7 +1389,8 @@ function tick(dt){
  const r=run;
  if(r.slow>0){r.slow=max(0,r.slow-dt);dt*=.48}
  r.time+=dt;
- for(const k of ['buffer','hang','cool','immune','dash','kick','flash','shake','note','stageFade','fever'])r[k]=max(0,r[k]-dt);
+ for(const k of ['buffer','hang','cool','immune','dash','dashBuffer','kick','flash','shake','note','stageFade','fever'])r[k]=max(0,r[k]-dt);
+ if(r.dashBuffer>0&&r.cool<=0)dash();
  const v=pace(r.d,r.mode);
  // Hold a consistent jump arc around the springboards, even during a coin rush.
  let boost=1;
@@ -1295,32 +1401,37 @@ function tick(dt){
    boost=min(boost,1+.18*clamp(outside/(.32*v),0,1))
   }
  }
- r.speed=v*(r.dash?1.72:boost);
+ r.speed=v*r.factor*(r.dash?1.92:boost);
  const was=r.d;
  const wasH=r.h;
+ const oldGround=groundAt(r,was);
  r.d+=r.speed*dt;
+ r.score+=(r.d-was)*r.factor*[1,1.4,1.9,2.5][r.mode]/10;
  fillTrack(r);
  const hole=r.holes.find(o=>r.d>o.left+4&&r.d<o.right-4);
  const immune=r.fever>0||r.dash>0||r.immune>0;
  if(hole&&immune)hole.safe=true;
+ const roof=groundAt(r,r.d);
+ if(r.dash){r.h=max(r.h,roof+1)}
  if(r.dash<=0){
   const below=hole&&!hole.safe;
   // One-way ledges only catch the player on descent from above.
   const ledge=r.bridges.find(b=>r.d>=b.left-3&&r.d<=b.right+3&&r.h>=b.y);
-  const surface=ledge?ledge.y:0,oldH=r.h;
-  r.vy-=600*dt;
+  const surface=ledge?ledge.y:roof,oldH=r.h;
+  if(r.ground&&abs(surface-oldGround)<9&&!below)r.h=surface;
+  r.vy-=660*dt;
   r.h+=r.vy*dt;
   if(!below&&r.h<=surface){
-   if(oldH<0&&r.h<-11&&r.vy<0&&!immune){
-    hit(true);if(state!=='play')return
+   if((oldH<surface-9||surface-oldGround>10)&&oldH<surface-7&&!immune){
+    hit(false);if(state!=='play')return
    }else{
     if(!r.ground&&r.vy<-128)burst(r.d,surface+1,'#9a8ef3',6,44);
-    r.h=surface;r.vy=0;r.jumps=0;r.ground=true;r.hang=.13;
+    r.h=surface;r.vy=0;r.jumps=0;r.ground=true;r.hang=.16;
     if(r.buffer>0)jump()
    }
   }else{
    r.ground=false;
-   if(r.h<-20&&below){hole.safe=true;hit(true);if(state!=='play')return}
+   if(r.h<roof-25&&below){hole.safe=true;hit(true);if(state!=='play')return}
 
   }
  }else if(r.dash<dt+.00001&&r.buffer>0){
@@ -1329,15 +1440,24 @@ function tick(dt){
  for(let o of r.traps){
   if(o.spent||abs(o.x-r.d)>14)continue;
   if(o.kind==='pad'){
-   if(r.h<9&&r.vy<=0&&!r.dash){
-    r.vy=366;r.h=6;r.jumps=1;r.hang=0;r.ground=false;o.spent=true;r.kick=.31;
+   const floor=groundAt(r,o.x);
+   if(r.h<floor+9&&r.vy<=0&&!r.dash){
+    r.vy=405;r.h=floor+6;r.jumps=1;r.hang=0;r.ground=false;o.spent=true;r.kick=.31;
     burst(r.d,r.h,'#62fff4',14);sound.play('double')
    }
-  }else if(r.h<(o.kind==='bot'?20:o.high?24:18)){
+  }else if(r.h<groundAt(r,o.x)+(o.kind==='bot'?20:o.high?32:21)){
    o.spent=true;burst(o.x,11,'#ff7845',14);
    if(!immune){hit(false);if(state!=='play')return}
   }
  }
+ for(const b of r.bullets){
+  b.x+=b.vx*dt;b.life-=dt;
+  if(abs(b.x-r.d)<10&&r.h+26>b.y-2&&r.h+2<b.y+3){
+   b.life=0;if(!r.immune&&!r.dash&&!r.fever){hit(false);if(state!=='play')return}
+  }
+  if(b.y<groundAt(r,b.x))b.life=0
+ }
+ r.bullets=r.bullets.filter(b=>b.life>0&&b.x>r.d-X-30);
  for(const o of r.monsters){
   if(o.dead)continue;
   moveMonster(o,dt,r);
@@ -1376,11 +1496,13 @@ function tick(dt){
  r.pickups=r.pickups.filter(o=>o.x>r.d-X-25&&!o.taken);
  r.bridges=r.bridges.filter(b=>b.right>r.d-X-10);
  r.holes=r.holes.filter(o=>o.right>r.d-X-25);
+ r.terrain=r.terrain.filter(o=>o.u>r.d-X-80);
  if(floor(r.d/2500)>r.stage){
   r.stage++;scene=r.stage%3;r.stageFade=.56;buildSky();buildCity();
   tell(['落日天台','星夜之城','破晓街区'][scene]+'  ·  '+(r.stage*250)+' m',1.65,'#ffecb1')
  }
  if(floor(r.d/10)>profile.records[r.mode])profile.records[r.mode]=floor(r.d/10);
+ if(floor(r.score)>profile.scores[r.mode])profile.scores[r.mode]=floor(r.score);
  if(floor(r.d/300)!==floor(was/300))save()
 }
 function drawRun(){
@@ -1391,26 +1513,13 @@ function drawRun(){
  box(ctx,0,F-125,W,132,grad(ctx,F-125,130,[[0,'#100c3000'],[1,'#0d092f60']]));
  const sx=q=>round(X+q-pos);
  // Break the continuous roof at each gap, keeping the surface pattern in world coordinates.
- let anchor=floor((pos-X)/128)*128-128;
- for(const gap of [...r.holes,{left:ceil(pos+W)+30,right:Infinity}]){
-  const x=sx(anchor),end=sx(gap.left);
-  if(end>0&&x<W&&end>x){
-   let start=ceil((anchor+36)/330)*330;
-   for(let f=start;f+90<gap.left;f+=330){
-    if(sx(f)>W||sx(f)<-100)continue;
-    fence(sx(f),F,72);
-    if(f%660===0)vent(sx(f+18),F)
-   }
-   platform(x,F,end-x,anchor);
-   if(gap.safe&&end<W)box(ctx,end,F,sx(gap.right)-end,2,'#7ffff9aa')
-  }
-  anchor=gap.right
- }
+ drawTerrain(r,sx);
  fadeGround();
  for(const b of r.bridges)if(sx(b.left)<W)skyBridge(sx(b.left),sx(b.right),b.y);
- for(const o of r.traps)if(!o.spent&&sx(o.x)<W+20)hazard(o,sx(o.x),F,t);
+ for(const o of r.traps)if(!o.spent&&sx(o.x)<W+20)hazard(o,sx(o.x),F-groundAt(r,o.x),t);
  for(const o of r.monsters)if(!o.dead&&sx(o.x)<W+32&&sx(o.x)>-32)monsterSprite(ctx,o,sx(o.x),F,t);
  for(const o of r.pickups)if(sx(o.x)<W+20)prize(o,sx(o.x),F-o.y+sin(t*4+o.x)*1.15,t);
+ for(const b of r.bullets){glow(ctx,sx(b.x),F-b.y,7,'#ff7152b0');box(ctx,sx(b.x)-4,F-b.y-2,8,4,'#ffa251');box(ctx,sx(b.x)-3,F-b.y-1,3,2,'#fff9bf')}
  for(const e of r.particles){
   ctx.globalAlpha=clamp(1.8*e.ttl/e.total,0,1);
   box(ctx,sx(e.x),F-e.y,e.size,e.size,e.color)
@@ -1450,7 +1559,7 @@ function drawRun(){
 }
 
 let chosen=profile.skin;
-let pendingMode=profile.mode,levelsBack='';
+let pendingMode=profile.mode,pendingSpeed=profile.speed,levelsBack='';
 const keys=['Space','ArrowUp','KeyW'],pauseKeys=['Escape','KeyP'];
 function setPanel(name=''){
  modal=name;
@@ -1485,7 +1594,8 @@ function start(){
 function pause(){
  if(state!=='play')return;
  state='pause';sound.music(false);save();setPanel('rest');
- $('restCount').textContent=run.config.name+'  ·  '+floor(run.d/10)+' m  ·  击败 '+run.kills;
+ $('restCount').textContent=run.config.name+'  ·  '+floor(run.score)+' 分  ·  '+floor(run.d/10)+' m';
+ $('speedRest').value=run.factor;speedLabel('Rest',run.factor);
  $('restTip').textContent=run.fever?'闪电模式还剩 '+run.fever.toFixed(1)+' 秒':run.shield?'护盾已就绪':'闪电能量  '+run.energy+' / '+run.config.goal
 }
 function resume(){
@@ -1493,17 +1603,18 @@ function resume(){
  setPanel();state='play';prevTime=performance.now();sound.unlock();sound.play('click');sound.music(true)
 }
 function finish(){
- const score=floor(run.d/10);state='over';sound.music(false);
+ const score=floor(run.score);state='over';sound.music(false);
  const best=score>run.previous;
- profile.records[run.mode]=max(score,profile.records[run.mode]);save();
+ profile.scores[run.mode]=max(score,profile.scores[run.mode]);save();
  $('finishText').textContent=best?'新纪录！':'本次成绩';
  $('finalScore').textContent=score;$('made').textContent='+'+run.coins+(run.gems?'   ·   蓝星 ×'+run.gems:'');
- $('recordLine').textContent=run.config.name+'最佳 '+profile.records[run.mode]+' m   ·   击败 '+run.kills;
+ $('recordLine').textContent=run.config.name+'最佳 '+profile.scores[run.mode]+' 分 · '+floor(run.d/10)+' m · 击败 '+run.kills;
  sound.play(best?'record':'over');setPanel('results')
 }
 function statusBar(){
  const r=run;
- number($('meters'),floor(r.d/10));number($('loot'),r.coins);
+ number($('meters'),floor(r.score));number($('loot'),r.coins);
+ $('modeTag').textContent=r.config.name+' · '+r.factor.toFixed(2)+'× · '+floor(r.d/10)+' m';
  if($('hearts').dataset.n!==r.hp+'/'+r.config.hp){
   $('hearts').dataset.n=r.hp+'/'+r.config.hp;$('hearts').setAttribute('aria-label','剩余 '+r.hp+' 颗心');
   $('hearts').innerHTML='';
@@ -1530,7 +1641,7 @@ function statusBar(){
 }
 function modeLabel(){
  const c=run?run.config:difficulties[profile.mode];
- $('modeChoice').textContent='难度  '+difficulties[profile.mode].name;
+ $('modeChoice').textContent=difficulties[profile.mode].name+'  ·  '+profile.speed.toFixed(2)+'×';
  $('modeChoice').style.color=difficulties[profile.mode].color;
  $('modeTag').textContent=c.name;$('modeTag').style.color=c.color;
 }
@@ -1547,19 +1658,21 @@ function showLevels(){
   b.style.setProperty('--accent',c.color);
   const title=document.createElement('strong');title.textContent=c.name;
   const meta=document.createElement('span');meta.textContent=c.hp+' ♥  ·  '+c.cool.toFixed(1)+'s';
-  const best=document.createElement('small');best.textContent=profile.records[i]+' m';
+  const best=document.createElement('small');best.textContent=profile.scores[i]+' 分';
   b.append(title,meta,best);b.onclick=()=>chooseMode(i);$('modeOptions').append(b)
  });
+ pendingSpeed=profile.speed;$('speedMenu').value=pendingSpeed;speedLabel('Menu',pendingSpeed);
  setPanel('levels');chooseMode(profile.mode)
 }
-function acceptMode(){profile.mode=pendingMode;save();stats();modeLabel();if(levelsBack)start();else setPanel()}
+function acceptMode(){profile.mode=pendingMode;profile.speed=pendingSpeed;save();stats();modeLabel();if(levelsBack)start();else setPanel()}
+function speedLabel(s,value){$('speedValue'+s).textContent=value.toFixed(2)+'×';$('speedBonus'+s).textContent='每米速度积分 ×'+value.toFixed(2)}
 function closePanel(){if(modal==='levels'&&levelsBack)setPanel(levelsBack);else setPanel()}
 function showEnemies(){setPanel('enemies')}
 function drawEnemies(t){
  for(const [i,node] of Array.from($('enemyList').querySelectorAll('canvas')).entries()){
   const c=node.getContext('2d');c.clearRect(0,0,node.width,node.height);
-  const o={kind:monsterKinds[i],x:0,anchor:0,h:0,height:20,w:10,t:mod(t,2.8),active:true,phase:0};
-  moveMonster(o,0,{d:0,mode:profile.mode,config:difficulties[profile.mode]});
+  const o={kind:monsterKinds[i],x:0,anchor:0,h:0,height:20,w:10,t:mod(t,2.8),active:true,phase:0,variant:.5,shots:0};
+  moveMonster(o,0,{d:0,mode:profile.mode,config:difficulties[profile.mode],factor:1});
   o.h*=.24;monsterSprite(c,o,35,44,t)
  }
 }
@@ -1594,6 +1707,8 @@ act('prev',()=>{sound.play('click');previewSkin(chosen-1)});
 act('next',()=>{sound.play('click');previewSkin(chosen+1)});
 act('equip',selectSkin);
 act('modeChoice',showLevels);act('changeMode',showLevels);act('modeConfirm',acceptMode);act('enemyBook',showEnemies);
+$('speedMenu').oninput=()=>{pendingSpeed=Number($('speedMenu').value);speedLabel('Menu',pendingSpeed)};
+$('speedRest').oninput=()=>{run.factor=Number($('speedRest').value);profile.speed=run.factor;save();speedLabel('Rest',run.factor)};
 document.querySelectorAll('.close,.closeIt').forEach(e=>e.onclick=closePanel);
 $('veil').onclick=e=>{if(e.target===$('veil')&&state==='home')setPanel()};
 updateAudio();modeLabel();
@@ -1603,7 +1718,7 @@ game.addEventListener('pointerdown',ev=>{
  if(state==='play'){
   if(btn&&btn.id!=='jump'&&btn.id!=='dash')return;
   ev.preventDefault();
-  if(btn&&btn.id==='dash')dash();else jump()
+  if(btn&&btn.id==='dash')dash();else jump();drawRun()
  }else if(profile.audio&&btn)sound.unlock()
 },{passive:false});
 for(let key of ['jump','dash'])$(key).onclick=ev=>{if(ev.detail===0)(key==='jump'?jump:dash)()};
@@ -1623,8 +1738,8 @@ document.addEventListener('keydown',e=>{
  }
  if(state==='play'){
   if(pauseKeys.includes(k))pause();
-  else if(keys.includes(k))jump();
-  else if(k==='ShiftLeft'||k==='ShiftRight'||k==='KeyX')dash()
+  else if(keys.includes(k)){jump();drawRun()}
+  else if(k==='ShiftLeft'||k==='ShiftRight'||k==='KeyX'){dash();drawRun()}
  }else if(state==='pause'){
   if(pauseKeys.includes(k)||k==='Space'||k==='Enter')resume()
  }else if(state==='over'){
