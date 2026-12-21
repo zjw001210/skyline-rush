@@ -1,0 +1,80 @@
+const difficulties=[
+ {name:'休闲',color:'#69efcc',base:112,cap:153,spacing:2.55,minSpace:2.05,hp:4,cool:2.7,goal:26,fever:4.8,immune:1.55,warning:.76,heal:7,shield:8},
+ {name:'进阶',color:'#ffdd54',base:133,cap:182,spacing:2.13,minSpace:1.68,hp:3,cool:3.3,goal:32,fever:3.5,immune:1.22,warning:.66,heal:10,shield:12},
+ {name:'困难',color:'#ff9c65',base:155,cap:210,spacing:1.91,minSpace:1.48,hp:3,cool:3.8,goal:40,fever:2.7,immune:1.05,warning:.59,heal:14,shield:16},
+ {name:'极限',color:'#ff6597',base:177,cap:235,spacing:1.74,minSpace:1.32,hp:2,cool:4.3,goal:48,fever:2.2,immune:.92,warning:.53,heal:18,shield:20}
+];
+const monsterKinds=['patrol','hopper','flyer','charger','diver'];
+const monsterNames={patrol:'巡逻螳螂',hopper:'弹跳软泥',flyer:'波浪蝙蝠',charger:'冲锋甲虫',diver:'俯冲猎鹰'};
+function pace(d,mode=run?run.mode:profile.mode){const m=difficulties[mode];return m.base+(m.cap-m.base)*(1-Math.exp(-d/4700))}
+function createMonster(kind,x,r){return {kind,anchor:x,x,h:0,w:10,height:21,t:0,phase:r.rand()*TAU,active:false,dead:false,warn:false}}
+function moveMonster(o,dt,r){
+ const v=pace(r.d,r.mode),m=r.config;
+ if(!o.active&&o.anchor-r.d<v*1.21){o.active=true;o.t=0}
+ if(o.active)o.t+=dt;
+ const t=o.t,p=o.phase;
+ o.warn=false;
+ if(o.kind==='patrol'){o.x=o.anchor+sin(t*3.25+p)*17;o.h=0;o.w=11;o.height=21}
+ if(o.kind==='hopper'){
+  const z=mod(t+p*.16,1.42)/1.42;
+  o.x=o.anchor+sin(t*2.7+p)*13;o.h=57*(1-(2*z-1)**2);o.w=10;o.height=18
+ }
+ if(o.kind==='flyer'){o.x=o.anchor+sin(t*2.8+p)*18;o.h=51+sin(t*4.2+p)*19;o.w=11;o.height=15}
+ if(o.kind==='charger'){
+  o.warn=o.active&&t<m.warning;
+  o.x=o.anchor-min(max(0,t-m.warning)*v*.67,v*.52);o.h=0;o.w=12;o.height=23
+ }
+ if(o.kind==='diver'){
+  o.warn=o.active&&t<m.warning;
+  const f=clamp((t-m.warning)/.36,0,1),back=clamp((t-m.warning-.58)/.4,0,1);
+  o.x=o.anchor-f*v*.22+back*13;o.h=76-f*73+back*61;o.w=11;o.height=18
+ }
+}
+function monsterSprite(c,o,x,ground,t){
+ const y=round(ground-o.h),a=o.active?o.t:t*.25;
+ const palette={patrol:['#152d35','#34cea6','#b5ffe4'],hopper:['#25113f','#b060ed','#f6b4ff'],flyer:['#101b41','#5377f2','#90eaff'],charger:['#3a1521','#ff8432','#ffe765'],diver:['#391029','#f75282','#fff1b1']}[o.kind];
+ const [edge,body,shine]=palette;
+ c.save();c.translate(round(x),y);
+ const b=(u,v,w,h,col)=>box(c,u,v,w,h,col);
+ if(o.warn){
+  const beat=sin(a*24)>0;
+  glow(c,0,-14,23,body+'7b');b(-2,-o.height-17,4,8,beat?'#fff8c7':'#ffbb49');b(-2,-o.height-6,4,3,'#fff7c9');
+  for(let j=-3;j<=3;j++)b(j*7-2,2,4,1,body)
+ }
+ if(o.kind==='flyer'||o.kind==='diver'){
+  const wing=round(sin(a*15)*7);
+  for(const side of [-1,1]){
+   for(let j=0;j<14;j++){
+    const v=-13+round(wing*j/14);
+    b(side*(j+5)-(side<0?3:0),v,4,5,edge);
+    b(side*(j+5)-(side<0?2:0),v+1,3,2,body)
+   }
+  }
+  b(-9,-17,18,14,edge);b(-7,-16,14,11,body);b(-9,-18,4,5,body);b(5,-18,4,5,body);
+  b(-6,-12,4,4,'#fff5dc');b(3,-12,4,4,'#fff5dc');b(-5,-11,2,3,edge);b(4,-11,2,3,edge);
+  b(-3,-6,6,3,o.kind==='diver'?'#ffbb31':edge);b(-1,-2,2,2,shine)
+ }else if(o.kind==='hopper'){
+  const squash=o.h<7?2:0;
+  b(-8,-18+squash,16,18-squash,edge);b(-11,-12+squash,22,10-squash,edge);
+  b(-8,-16+squash,16,14-squash,body);b(-10,-10+squash,20,7,body);
+  b(-6,-15+squash,6,2,shine);b(-6,-10,4,5,edge);b(3,-10,4,5,edge);b(-5,-10,2,2,'#fff');b(4,-10,2,2,'#fff');
+  b(-3,-4,6,2,'#ff81c6');b(-10,-1,7,2,shine);b(5,-1,5,2,shine)
+ }else{
+  const phase=round(sin(a*(o.kind==='charger'?23:14))*3);
+  for(const side of [-1,1]){
+   b(side*8-2,-4,4,4,edge);b(side*10-3+phase*side,-1,7,2,body);
+   line(c,side*8,-10,side*14,-6,edge,3);line(c,side*13,-6,side*15,0,body,2)
+  }
+  b(-12,-18,24,12,edge);b(-9,-22,18,17,edge);b(-9,-20,18,12,body);b(-10,-16,20,8,body);
+  b(-7,-19,10,2,shine);b(-10,-13,20,6,edge);b(-7,-12,5,3,shine);b(3,-12,5,3,shine);
+  if(o.kind==='charger'){b(-15,-15,5,6,shine);b(11,-15,4,6,shine);b(-4,-24,8,4,body)}
+  else {line(c,-5,-20,-9,-28,body,2);line(c,5,-20,9,-27,body,2);b(-10,-29,3,3,shine);b(8,-28,3,3,shine)}
+ }
+ c.restore()
+}
+function defeat(o,stomp=false){
+ const r=run;if(o.dead)return;o.dead=true;r.kills++;
+ r.coins+=2;profile.coins+=2;burst(o.x,o.h+9,o.kind==='flyer'?'#7bc4ff':'#ffdc65',12,95);
+ sound.play(stomp?'double':'coin');
+ if(stomp){r.vy=231;r.h=o.h+o.height+2;r.ground=false;r.hang=0;r.jumps=1;r.kick=.23}
+}

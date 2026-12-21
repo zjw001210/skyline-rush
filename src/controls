@@ -1,0 +1,230 @@
+let chosen=profile.skin;
+let pendingMode=profile.mode,levelsBack='';
+const keys=['Space','ArrowUp','KeyW'],pauseKeys=['Escape','KeyP'];
+function setPanel(name=''){
+ modal=name;
+ $('veil').hidden=!name;
+ game.classList.toggle('modal',!!name);
+ for(const el of document.querySelectorAll('.panel'))el.hidden=el.id!==name;
+ if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+ if(name)$('veil').scrollTop=0
+}
+function updateAudio(){
+ icon($('audio').querySelector('svg'),profile.audio?'sound':'muted');
+ $('audio').setAttribute('aria-pressed',String(profile.audio));$('audio').title=profile.audio?'关闭声音':'开启声音';
+ $('mute').textContent=profile.audio?'声音开':'声音关';
+ sound.setEnabled(profile.audio)
+}
+function switchAudio(){
+ profile.audio=!profile.audio;updateAudio();save();
+ if(profile.audio){sound.unlock();sound.play('click')}
+}
+function home(){
+ state='home';run=null;setPanel();game.classList.remove('playing');stats();sound.music(false);
+ modeLabel();
+ if(scene!==0){scene=0;buildSky();buildCity()}
+}
+function start(){
+ setPanel();if(scene!==0){scene=0;buildSky();buildCity()}
+ run=newRun();fillTrack(run);game.classList.add('playing');state='play';
+ modeLabel();
+ $('notice').style.opacity=0;$('notice').textContent='';
+ sound.unlock();sound.music(true);sound.play('start');prevTime=performance.now();statusBar()
+}
+function pause(){
+ if(state!=='play')return;
+ state='pause';sound.music(false);save();setPanel('rest');
+ $('restCount').textContent=run.config.name+'  ·  '+floor(run.d/10)+' m  ·  击败 '+run.kills;
+ $('restTip').textContent=run.fever?'闪电模式还剩 '+run.fever.toFixed(1)+' 秒':run.shield?'护盾已就绪':'闪电能量  '+run.energy+' / '+run.config.goal
+}
+function resume(){
+ if(state!=='pause')return;
+ setPanel();state='play';prevTime=performance.now();sound.unlock();sound.play('click');sound.music(true)
+}
+function finish(){
+ const score=floor(run.d/10);state='over';sound.music(false);
+ const best=score>run.previous;
+ profile.records[run.mode]=max(score,profile.records[run.mode]);save();
+ $('finishText').textContent=best?'新纪录！':'本次成绩';
+ $('finalScore').textContent=score;$('made').textContent='+'+run.coins+(run.gems?'   ·   蓝星 ×'+run.gems:'');
+ $('recordLine').textContent=run.config.name+'最佳 '+profile.records[run.mode]+' m   ·   击败 '+run.kills;
+ sound.play(best?'record':'over');setPanel('results')
+}
+function statusBar(){
+ const r=run;
+ number($('meters'),floor(r.d/10));number($('loot'),r.coins);
+ if($('hearts').dataset.n!==r.hp+'/'+r.config.hp){
+  $('hearts').dataset.n=r.hp+'/'+r.config.hp;$('hearts').setAttribute('aria-label','剩余 '+r.hp+' 颗心');
+  $('hearts').innerHTML='';
+  for(let i=0;i<r.config.hp;i++){
+   const v=document.createElementNS('http://www.w3.org/2000/svg','svg');icon(v,'heart');
+   if(i>=r.hp){v.style.opacity='.4';v.style.filter='grayscale(1)'}$('hearts').append(v)
+  }
+ }
+ $('charge').style.width=(100*(r.fever?r.fever/r.config.fever:r.energy/r.config.goal))+'%';
+ $('charge').style.backgroundColor=r.fever?'#fff6a3':'#ffdb3c';
+ const btn=$('dash'),label=r.cool? (ceil(r.cool*10)/10).toFixed(1)+'s':touch.matches?'冲刺':'Shift 冲刺';
+ if(btn.lastElementChild.textContent!==label)btn.lastElementChild.textContent=label;
+ btn.classList.toggle('cool',r.cool>0);
+ if(!r.note)$('notice').style.opacity=0;
+ let hint='';
+ const tap=touch.matches?'轻触':'空格';
+ const sky=r.bridges.find(b=>r.d>b.left-42&&r.d<b.right-30);
+ if(sky&&r.h>0)hint='落上平台，再跳摘蓝星';
+ else if(r.fever)hint='闪电模式  '+r.fever.toFixed(1)+' s';
+ else if(r.monsters.some(o=>!o.dead&&o.warn&&o.x>r.d&&o.x-r.d<r.speed*1.05))hint='！ 蓄力预警';
+ else if(r.shield)hint='护盾已就绪';
+ else hint='击败 '+r.kills+'   ·   闪电 '+r.energy+' / '+r.config.goal;
+ if(hint!==r.lastHint){r.lastHint=hint;$('playHint').textContent=hint}
+}
+function modeLabel(){
+ const c=run?run.config:difficulties[profile.mode];
+ $('modeChoice').textContent='难度  '+difficulties[profile.mode].name;
+ $('modeChoice').style.color=difficulties[profile.mode].color;
+ $('modeTag').textContent=c.name;$('modeTag').style.color=c.color;
+}
+function chooseMode(i){
+ pendingMode=i;
+ for(const [j,b] of Array.from($('modeOptions').children).entries())b.setAttribute('aria-checked',String(i===j));
+ $('modeConfirm').textContent=levelsBack?'以'+difficulties[i].name+'重新开始':'使用'+difficulties[i].name;
+}
+function showLevels(){
+ levelsBack=state==='pause'?'rest':'';
+ $('modeOptions').innerHTML='';
+ difficulties.forEach((c,i)=>{
+  const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-label',c.name);
+  b.style.setProperty('--accent',c.color);
+  const title=document.createElement('strong');title.textContent=c.name;
+  const meta=document.createElement('span');meta.textContent=c.hp+' ♥  ·  '+c.cool.toFixed(1)+'s';
+  const best=document.createElement('small');best.textContent=profile.records[i]+' m';
+  b.append(title,meta,best);b.onclick=()=>chooseMode(i);$('modeOptions').append(b)
+ });
+ setPanel('levels');chooseMode(profile.mode)
+}
+function acceptMode(){profile.mode=pendingMode;save();stats();modeLabel();if(levelsBack)start();else setPanel()}
+function closePanel(){if(modal==='levels'&&levelsBack)setPanel(levelsBack);else setPanel()}
+function showEnemies(){setPanel('enemies')}
+function drawEnemies(t){
+ for(const [i,node] of Array.from($('enemyList').querySelectorAll('canvas')).entries()){
+  const c=node.getContext('2d');c.clearRect(0,0,node.width,node.height);
+  const o={kind:monsterKinds[i],x:0,anchor:0,h:0,height:20,w:10,t:mod(t,2.8),active:true,phase:0};
+  moveMonster(o,0,{d:0,mode:profile.mode,config:difficulties[profile.mode]});
+  o.h*=.24;monsterSprite(c,o,35,44,t)
+ }
+}
+function previewSkin(n){
+ chosen=mod(n,skins.length);const s=skins[chosen],own=profile.owned.includes(chosen);
+ $('catName').textContent=s.name;$('purse').textContent=profile.coins;
+ const el=$('equip');
+ el.disabled=!own&&profile.coins<s.price;
+ el.textContent=own?(chosen===profile.skin?'使用中 · 返回':'使用造型'):el.disabled?s.price+' 金币  ·  还差 '+(s.price-profile.coins):'用 '+s.price+' 金币解锁';
+ Array.from($('dots').children).forEach((e,i)=>e.classList.toggle('active',i===chosen))
+}
+function act(id,fn){
+ $(id).onclick=ev=>{ev.stopPropagation();fn()}
+}
+function selectSkin(){
+ if(!profile.owned.includes(chosen)){
+  const cost=skins[chosen].price;
+  if(profile.coins<cost)return;
+  profile.coins-=cost;profile.owned.push(chosen);sound.play('power')
+ }else sound.play('click');
+ profile.skin=chosen;save();stats();setPanel()
+}
+skins.forEach((s,i)=>{
+ const b=document.createElement('button');b.setAttribute('aria-label',s.name);
+ b.onclick=()=>previewSkin(i);$('dots').append(b)
+});
+act('start',start);act('again',start);act('resume',resume);
+act('homeOver',home);act('homePause',home);act('pause',pause);
+act('audio',switchAudio);act('mute',switchAudio);act('info',()=>setPanel('help'));
+act('outfit',()=>{setPanel('wardrobe');previewSkin(profile.skin)});
+act('prev',()=>{sound.play('click');previewSkin(chosen-1)});
+act('next',()=>{sound.play('click');previewSkin(chosen+1)});
+act('equip',selectSkin);
+act('modeChoice',showLevels);act('changeMode',showLevels);act('modeConfirm',acceptMode);act('enemyBook',showEnemies);
+document.querySelectorAll('.close,.closeIt').forEach(e=>e.onclick=closePanel);
+$('veil').onclick=e=>{if(e.target===$('veil')&&state==='home')setPanel()};
+updateAudio();modeLabel();
+game.addEventListener('pointerdown',ev=>{
+ if(ev.button!==0)return;
+ const btn=ev.target.closest('button');
+ if(state==='play'){
+  if(btn&&btn.id!=='jump'&&btn.id!=='dash')return;
+  ev.preventDefault();
+  if(btn&&btn.id==='dash')dash();else jump()
+ }else if(profile.audio&&btn)sound.unlock()
+},{passive:false});
+for(let key of ['jump','dash'])$(key).onclick=ev=>{if(ev.detail===0)(key==='jump'?jump:dash)()};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ let k=e.code;
+ if(![...keys,...pauseKeys,'Enter','KeyM','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','KeyX'].includes(k))return;
+ if((k==='Space'||k==='Enter')&&document.activeElement?.matches('button:focus-visible')&&state!=='play')return;
+ e.preventDefault();if(e.repeat)return;
+ if(k==='KeyM'){switchAudio();return}
+ if(modal==='levels'){
+  if(k==='Escape'){closePanel();return}
+  if(k==='ArrowLeft')chooseMode(mod(pendingMode-1,4));
+  if(k==='ArrowRight')chooseMode(mod(pendingMode+1,4));
+  if(k==='Enter'||k==='Space')acceptMode();
+  return
+ }
+ if(state==='play'){
+  if(pauseKeys.includes(k))pause();
+  else if(keys.includes(k))jump();
+  else if(k==='ShiftLeft'||k==='ShiftRight'||k==='KeyX')dash()
+ }else if(state==='pause'){
+  if(pauseKeys.includes(k)||k==='Space'||k==='Enter')resume()
+ }else if(state==='over'){
+  if(k==='Space'||k==='Enter')start();else if(k==='Escape')home()
+ }else if(modal){
+  if(k==='Escape'){setPanel();return}
+  if(modal==='wardrobe'){
+   if(k==='ArrowLeft')previewSkin(chosen-1);
+   if(k==='ArrowRight')previewSkin(chosen+1);
+   if(k==='Enter')selectSkin()
+  }else if(k==='Enter'||k==='Space')setPanel()
+ }else if(k==='Space'||k==='Enter')start()
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();prevTime=performance.now()});
+addEventListener('pagehide',()=>{pause();save()});
+addEventListener('blur',pause);
+let resizeQueued=false,lastStill='',lastDraw=0;
+addEventListener('resize',()=>{
+ if(resizeQueued)return;
+ resizeQueued=true;requestAnimationFrame(()=>{
+  resizeQueued=false;
+  const before=portrait;resize();lastStill='';
+  if(portrait!==before)pause()
+ })
+});
+game.addEventListener('contextmenu',e=>e.preventDefault());
+function frame(t){
+ const staticKey=state+'-'+modal+'-'+chosen+'-'+profile.skin+'-'+profile.mode+'-'+W+'-'+H;
+ const frozen=state==='pause'||state==='over'||(state==='home'&&still);
+ if((frozen&&lastStill===staticKey)||(state==='home'&&lastStill===staticKey&&t-lastDraw<1000/32)){
+  requestAnimationFrame(frame);return
+ }
+ lastStill=staticKey;lastDraw=t;
+ const dt=min(.08,max(0,(t-prevTime)*.001));prevTime=t;
+ if(state==='home'){
+  if(!still)clock+=dt;
+  lobby(clock);
+  if(modal==='wardrobe'){
+   const c=$('catView').getContext('2d');c.clearRect(0,0,56,45);cat(c,32,40,1,chosen,clock,'idle',0,0)
+  }
+  if(modal==='enemies')drawEnemies(clock);
+ }else{
+  if(state==='play'){
+   let left=dt;
+   while(left>1e-8&&state==='play'){
+    let step=min(1/120,left);tick(step);left-=step
+   }
+   statusBar()
+  }
+  drawRun()
+ }
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame);

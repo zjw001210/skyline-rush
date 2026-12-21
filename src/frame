@@ -1,0 +1,28 @@
+let profile={best:0,coins:0,skin:0,owned:[0],audio:true,mode:1,records:[0,0,0,0]};
+const SAVE='skyline-rush-monsters-v2';
+try{
+ const s=JSON.parse(localStorage.getItem(SAVE)||localStorage.getItem('skyline-rush-profile-v1')||'{}');
+ if(Number.isSafeInteger(s.best)&&s.best>=0)profile.best=s.best;
+ if(Number.isSafeInteger(s.coins)&&s.coins>=0)profile.coins=s.coins;
+ if(Array.isArray(s.owned))profile.owned=[...new Set([0,...s.owned.filter(n=>Number.isInteger(n)&&skins[n])])];
+ if(profile.owned.includes(s.skin))profile.skin=s.skin;
+ profile.audio=s.audio!==false;
+ if(Number.isInteger(s.mode)&&s.mode>=0&&s.mode<4)profile.mode=s.mode;
+ if(Array.isArray(s.records)&&s.records.length===4)profile.records=s.records.map(n=>Number.isSafeInteger(n)&&n>=0?n:0)
+}catch(_){}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(profile))}catch(_){}}
+function stats(){
+ number($('best'),profile.records[profile.mode]);number($('bank'),profile.coins);
+ $('outfit').classList.toggle('alert',skins.some((s,i)=>!profile.owned.includes(i)&&s.price<=profile.coins))
+}
+function resize(){
+ const ar=game.clientWidth/max(1,game.clientHeight);
+ portrait=ar<=1;
+ H=round(max(320,300/ar));
+ W=max(300,round(ar*H));
+ F=round(H*(portrait?.743:.783));
+ X=round(min(W*.225,135));heroSize=portrait?1.27:1.38;
+ world.width=W;world.height=H;ctx.imageSmoothingEnabled=false;
+ buildSky();buildCity();makeFloor()
+}
+resize();stats();

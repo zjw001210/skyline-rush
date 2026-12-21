@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#181444">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' shape-rendering='crispEdges'%3E%3Cpath fill='%23241d50' d='M2 3H7V6H10V9H22V6H25V3H30V26H2Z'/%3E%3Cpath fill='%230c0c2d' d='M5 12H28V23H5Z'/%3E%3Cpath fill='%235effed' d='M11 14H15V20H11ZM21 14H25V20H21Z'/%3E%3Cpath fill='%23ff4b59' d='M0 24H28V29H0Z'/%3E%3C/svg%3E">
+<title>天际疾跑 · 怪物挑战</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#121033;color:#fff;font:700 16px/1.2 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overscroll-behavior:none}
+body,button{touch-action:manipulation}
+#game{position:fixed;inset:0;height:100%;height:100dvh;isolation:isolate;touch-action:none;--edge:clamp(14px,3.75vmin,42px);--btn:clamp(40px,5.45vmin,62px);--font:clamp(15px,2.28vmin,26px);--top:max(var(--edge),calc(env(safe-area-inset-top) + 9px));--left:max(var(--edge),calc(env(safe-area-inset-left) + 12px));--right:max(var(--edge),calc(env(safe-area-inset-right) + 12px));--bot:max(4.4vh,calc(env(safe-area-inset-bottom) + 13px))}
+button{cursor:pointer;color:inherit;padding:0;border:none;background:none;font:inherit;letter-spacing:inherit}
+button:focus-visible{outline:3px solid #fff;outline-offset:6px}
+[hidden],.onlyTouch,#game:not(.playing) .live,#game.playing .lobby,#game.modal .live,#game.modal .lobby{display:none!important}
+canvas,svg{image-rendering:pixelated;display:block;pointer-events:none}
+svg{shape-rendering:crispEdges;fill:currentColor}
+#world{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#top{position:absolute;top:var(--top);left:var(--left);right:var(--right);display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:2}
+.tools,.stats,.stat,.row,.hotkey,.touchTip,.money{display:flex;align-items:center}
+.tools{gap:clamp(10px,1.6vmin,20px);pointer-events:auto}
+.stats{gap:clamp(17px,3.2vmin,40px);font-size:var(--font);text-shadow:0 3px 0 #130e38}
+.stat,.money{gap:.53em;line-height:1;white-space:nowrap}
+.stat img,.stat svg,.stat canvas,.money svg{height:1.19em;width:auto;filter:drop-shadow(0 .13em #0b0a2c)}
+.stat .num,.num{height:.92em;display:inline-block;width:auto;vertical-align:middle;filter:drop-shadow(0 .14em #100d33)}
+.stat .unit{margin-left:-.21em;font-size:.98em;font-weight:900}
+.stat .label{font-size:.9em;font-weight:800;color:#eae6ff;letter-spacing:.06em}
+.icon,.block,.panel,.key,.chip{position:relative;isolation:isolate;--cut:5px;--line:2px;--outline:#877cd9;--bg:#211b52;--shade:#110d36}
+.icon:before,.icon:after,.block:before,.block:after,.panel:before,.panel:after,.key:before,.key:after,.chip:before,.chip:after{content:"";position:absolute;inset:0;z-index:-2;--p:var(--cut);clip-path:polygon(0 var(--p),var(--p) var(--p),var(--p) 0,calc(100% - var(--p)) 0,calc(100% - var(--p)) var(--p),100% var(--p),100% calc(100% - var(--p)),calc(100% - var(--p)) calc(100% - var(--p)),calc(100% - var(--p)) 100%,var(--p) 100%,var(--p) calc(100% - var(--p)),0 calc(100% - var(--p)));background:var(--outline)}
+.icon:after,.block:after,.panel:after,.key:after,.chip:after{inset:var(--line);z-index:-1;--p:calc(var(--cut) - var(--line) / 2);background:var(--bg);box-shadow:inset 0 -3px 0 var(--shade)}
+.icon{width:var(--btn);height:var(--btn);display:grid;place-items:center;filter:drop-shadow(0 3px 0 #100c35);color:#f5f1ff;--bg:linear-gradient(#352b70,#231d54);--outline:#8980d3;--cut:clamp(5px,.75vmin,8px)}
+.icon svg{width:52%;height:52%;margin-top:-2px}
+.icon:active,.block:active{transform:translateY(3px);filter:none}
+.icon>i{position:absolute}.icon.alert>i{position:absolute;right:0;top:0;width:10px;height:10px;background:#ffd735;box-shadow:0 0 0 2px #2a1455}
+#hero{position:absolute;top:13.7%;left:50%;width:min(56vw,91vh);transform:translateX(-50%);display:flex;align-items:center;flex-direction:column;pointer-events:none}
+#logo{width:100%}
+#english{width:68%;margin-top:1.6%;filter:drop-shadow(0 3px 0 #291354)}
+.block{display:flex;justify-content:center;align-items:center;gap:.62em;min-height:52px;letter-spacing:.1em;padding:.68em 1.1em .83em;font-size:19px;line-height:1.1;--cut:8px;--line:3px;--outline:#130d38;--bg:linear-gradient(#6450ab,#443583);--shade:#312366;filter:drop-shadow(0 4px 0 #151033);font-weight:900}
+.block:after{box-shadow:inset 0 -.32em var(--shade),inset 0 .19em #ffffff40}
+.gold{color:#24133b;--bg:linear-gradient(#ffe975 0%,#ffdb45 47%,#ffcf35 48%,#ffc027 100%);--shade:#ee771e}
+.gold:after{box-shadow:inset 0 -.3em var(--shade),inset 0 .19em #fff7a9,inset .16em 0 #ffea65,inset -.16em 0 #ffad23}
+#startBox{position:absolute;top:48.6%;left:50%;transform:translate(-50%,-50%)}
+#start{width:10em;height:2.92em;font-size:clamp(23px,min(2.55vw,3.85vh),46px);--cut:.33em;--line:.12em;gap:.52em;filter:drop-shadow(0 .14em 0 #191037) drop-shadow(0 .18em 0 #4b1b5555);min-height:0;transition:transform .12s}
+#start svg{width:.81em;height:.89em}
+#startText{height:1.02em;width:auto}
+#start .shine{position:absolute;left:5%;top:14%;width:5%;height:6%;background:#fff9bd;box-shadow:.54em 0 #fff9bd}
+#start:active{transform:translateY(.14em)}
+@media(hover:hover){.icon:hover{--outline:#eee9ff;--bg:#523e99}.block:hover{transform:translateY(-2px);filter:brightness(1.08) drop-shadow(0 4px 0 #151033)}#start:hover{transform:translateY(-3px) scale(1.035)}#start:active{transform:translateY(3px)}}
+#guide{position:absolute;left:0;right:0;bottom:calc(var(--bot) + 2.4%);display:flex;justify-content:center;gap:clamp(25px,5.5vmin,72px);font-size:clamp(15px,2.17vmin,25px);color:#eeeaff;text-shadow:0 2px #110e34;pointer-events:none}
+.hotkey,.touchTip{gap:.65em;letter-spacing:.06em}
+.key{display:inline-grid;place-items:center;color:#fff;min-width:2em;height:2.03em;--outline:#aca5eb;--bg:#292759;--shade:#181341;--cut:4px;font-weight:750;padding:0 .72em .18em;font-family:ui-monospace,Menlo,monospace;letter-spacing:0;font-size:.91em}
+.touchTip svg{width:1.6em;height:1.6em;color:#ffdc48}
+#vitals{font-size:var(--font)}#hearts{display:flex;gap:.27em;margin-bottom:.46em}
+#hearts svg{height:1.08em;width:1.28em;filter:drop-shadow(0 2px 0 #1b1244)}
+#meter{height:.5em;display:flex;gap:2px;padding:2px;background:#191133;box-shadow:0 0 0 1px #9486da}
+#charge{background:#ffe34a;box-shadow:inset 0 -2px #ff931c;width:0%}
+#distance{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:baseline;gap:.27em;font-size:clamp(23px,4.05vmin,46px);text-shadow:0 3px #191339}
+#distance .num{height:1em}#distance b{font-size:.72em}
+#notice{position:absolute;left:50%;top:max(calc(var(--top) + var(--btn) + 18px),17%);transform:translateX(-50%);text-align:center;white-space:nowrap;transition:opacity .2s;pointer-events:none}
+.chip{--bg:#1a1440ed;--outline:#a39afa;padding:.61em 1.06em .73em;font-size:clamp(15px,2.24vmin,23px);letter-spacing:.05em}
+#dash,#jump{position:absolute;bottom:var(--bot);pointer-events:auto;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.24em;letter-spacing:.07em;font-size:clamp(14px,1.88vmin,22px);font-weight:800;color:#d8fffe;width:5.4em;height:4.45em;--bg:#183869ef;--outline:#6de1ff;--cut:.58em;--line:3px;--shade:#162247}
+#dash{left:var(--left)}
+#jump{right:var(--right);--bg:#4f367d;--outline:#ffc873;--shade:#241e58;color:#ffdf76}
+#dash svg,#jump svg{height:1.2em;width:2em}
+#dash.cool{--outline:#766ca2;--bg:#251e44;color:#c0add8}
+#dash:active,#jump:active{transform:translateY(3px)}
+#playHint{position:absolute;bottom:calc(var(--bot) + 2.2%);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(15px,2.1vmin,23px);text-shadow:0 2px 0 #131036;letter-spacing:.05em;pointer-events:none}
+#veil{position:absolute;inset:0;background:#100b37a8;display:grid;place-items:center;padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));z-index:5;overflow:auto;touch-action:pan-y}
+.panel{--bg:linear-gradient(180deg,#312568,#1d1948 65%);--outline:#a39bf9;--shade:#100d36;--cut:12px;--line:3px;filter:drop-shadow(0 0 12px #160e39) drop-shadow(0 6px #120c36);width:min(420px,100%);padding:30px;text-align:center;animation:pop .18s ease-out}
+@keyframes pop{from{transform:translateY(8px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.panel h1{font-size:clamp(24px,3.6vmin,34px);letter-spacing:.1em;text-shadow:0 3px #120d3e;margin:0 0 .86em;line-height:1.4}
+.panel .block{width:100%;margin-top:14px}
+.panel p{font-size:16px;color:#d2cefd;margin:.85em 0;line-height:1.5}
+.panel .row{gap:12px;align-items:stretch}
+.panel .close{position:absolute;top:16px;right:16px;width:36px;height:36px;color:#c3bdff;display:grid;place-items:center;z-index:3}
+.close svg{width:18px;height:18px}
+#help{width:min(472px,100%)}
+#help .how{display:grid;grid-template-columns:max-content auto;gap:18px 19px;text-align:left;font-size:16px;line-height:1.56;margin-bottom:24px;align-items:start}
+.how span{color:#ece9ff;font-weight:550}.how b{color:#ffdd59}
+#wardrobe{width:min(406px,100%)}
+#wardrobe h1{margin-bottom:8px}
+.money{justify-content:center;color:#ffe16b;font-size:19px}
+#catView{width:156px;max-width:58%;height:auto}
+#turntable{display:flex;justify-content:space-around;align-items:center;margin:10px 0;background:radial-gradient(ellipse closest-side,#5943ac,transparent)}
+#catName{font-size:22px;letter-spacing:.09em}
+#dots{display:flex;justify-content:center;margin:5px 0 9px;gap:0}
+#dots button{padding:10px}
+#dots button:after{content:"";display:block;width:9px;height:9px;background:#6762ab}
+#dots button.active:after{background:#ffde57}
+#equip:disabled{opacity:.69;cursor:default}
+#results .n{font-size:clamp(34px,6vmin,56px);color:#ffdf52;font-weight:900;text-shadow:0 4px 0 #181135;margin-bottom:12px}
+#results .n small{font-size:.6em}
+#results .money{gap:.45em;color:#fff}
+#recordLine{color:#cdc4ff}
+#again,#homeOver{font-size:17px}
+@media (pointer:coarse),(max-width:720px){
+ .onlyDesktop{display:none!important}.onlyTouch{display:flex!important}
+ #game:not(.playing) .onlyTouch.live,#game.playing .onlyTouch.lobby,#game.modal .onlyTouch.live,#game.modal .onlyTouch.lobby{display:none!important}
+ #guide{font-size:clamp(14px,3.4vw,18px);gap:6vw}
+ #dash,#jump{height:5em;width:5.65em}
+ #playHint{font-size:14px;max-width:48vw;text-align:center;white-space:normal;line-height:1.6;bottom:calc(var(--bot) + 1.2em)}
+ .stat .label{font-size:.85em}
+}
+@media(max-aspect-ratio:1/1){
+ #hero{top:17.8%;width:88vw}
+ #english{width:74%;margin-top:3%}
+ #startBox{top:41.5%}
+ #start{font-size:clamp(21px,5.5vw,34px)}
+ #guide{bottom:calc(var(--bot) + 3.6%)}
+ .tools{gap:9px}
+ #game{--btn:clamp(40px,9.8vw,50px);--font:clamp(15px,3.8vw,22px)}
+ #distance{font-size:clamp(21px,5.3vw,30px)}
+ #game.playing .tools{gap:12px}
+}
+@media(max-width:540px){
+ #game{--edge:4.1vw}.stat .label{display:none}.stats{gap:4.65vw}
+ .stat{gap:.38em}.stat .unit{margin-left:-.23em}
+ #guide{gap:6.2vw}.touchTip{gap:.38em}
+ #game.playing .stat{font-size:14px}
+ .panel{padding:26px 21px}#help .how{gap:15px 12px;font-size:15px}
+}
+@media(max-width:370px){
+ .tools{gap:6px}.stats{gap:11px}.stat{font-size:14px}
+ #game{--btn:36px}#distance{font-size:18px;left:48%}
+ #guide{font-size:13px;gap:5vw}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #game{--edge:3.5vh;--btn:clamp(32px,9.45vh,44px);--font:clamp(13px,3.8vh,18px);--bot:max(3.2vh,calc(env(safe-area-inset-bottom) + 3px))}
+ #hero{top:10.6%;width:min(52vw,100vh)}
+ #startBox{top:49.5%}#start{font-size:clamp(15px,4.4vh,25px)}
+ #guide{bottom:calc(var(--bot) + 1.6%);font-size:clamp(12px,3.6vh,17px)}
+ #dash,#jump{height:4.4em;font-size:clamp(12px,3.15vh,16px);width:5.4em}
+ .panel{padding:16px 24px}.panel h1{margin:0 0 10px;font-size:23px}
+ #help{width:min(550px,100%)}#help .how{font-size:14px;gap:9px 15px;margin-bottom:10px}
+ .panel .block{min-height:42px;font-size:16px;padding:9px 10px 12px;margin-top:10px}
+ #catView{width:94px}#turntable{margin:0}#dots{margin:1px 0}
+ #catName{font-size:18px}#wardrobe h1{margin-bottom:0}.money{font-size:16px}
+ #veil{padding-block:10px}
+ #notice{top:18%}.chip{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1){
+ #hero{top:15%;width:min(87vw,77vh)}
+ #startBox{top:46.5%}
+ #start{font-size:clamp(18px,min(5vw,4.05vh),37px)}
+ #english{width:70%;margin-top:2%}
+}
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 13/10){
+ #hero{top:14%;width:72vh}
+ #startBox{top:46.5%}
+ #start{font-size:clamp(17px,3.85vh,39px)}
+}
+@media (max-height:420px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){
+ #hero{top:18%;width:69vh}#startBox{top:49.2%}
+}
+@media (pointer:coarse) and (orientation:landscape){
+ #game{--btn:clamp(40px,9.7vh,54px)}
+ #dash,#jump{height:clamp(53px,14vh,78px);width:clamp(66px,19vh,100px)}
+ #guide{font-size:clamp(13px,3.6vh,20px)}
+}
+@media(max-width:400px){
+ #dash,#jump{width:19vw;height:min(18vw,68px)}
+ #playHint{font-size:13px}
+}
+@media (max-height:380px){
+ .panel .close{top:8px;right:12px}
+ #help .how{gap:7px 12px;line-height:1.4;font-size:13px}
+ #help h1{font-size:20px}#help{padding-block:11px}
+}
+@media (pointer:fine) and (min-width:721px){
+ #dash{width:7.2em;height:4.12em}
+ #dash span{white-space:nowrap;font-size:.91em;letter-spacing:.02em}
+}
+@supports (height:100dvh){
+ @media (orientation:landscape) and (min-aspect-ratio:13/10){
+  #hero{width:min(56vw,91dvh)}
+  #start{font-size:clamp(19px,min(2.55vw,3.85dvh),46px)}
+ }
+ @media (orientation:landscape) and (max-height:560px){
+  #hero{width:min(52vw,100dvh)}
+  #start{font-size:clamp(14px,4.4dvh,25px)}
+ }
+}
+#modeChoice{position:absolute;top:58%;left:50%;transform:translateX(-50%);font-size:17px;min-width:174px;min-height:43px;padding:10px 22px;--outline:#897cb6;--bg:#1b143cee;letter-spacing:0}
+#modeChoice:active{transform:translate(-50%,3px)}
+#modeTag{position:absolute;left:50%;top:calc(100% + 9px);transform:translateX(-50%);font-size:13px;letter-spacing:0}
+#modeOptions{display:grid;gap:9px;text-align:left;margin:10px 0 20px}
+#modeOptions button{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:center;min-height:57px;gap:8px;text-align:left;padding:10px 13px;border:2px solid #65548b;background:#181637;color:#cabce6;border-radius:4px;letter-spacing:0}
+#modeOptions button strong{color:var(--accent);font-size:19px}
+#modeOptions button span{font-size:14px;white-space:nowrap}
+#modeOptions button small{font-size:14px;text-align:right}
+#modeOptions button[aria-checked=true]{border-color:var(--accent);background:#40315f;box-shadow:inset 4px 0 var(--accent)}
+#levels h1{margin-bottom:17px}
+#levels .columnLabels{display:flex;justify-content:space-between;font-size:12px;color:#b1a3d6;padding:0 12px;letter-spacing:0}
+#levels .columnLabels span:nth-child(2){margin-left:10px}
+#enemies{width:min(740px,100%)}
+#enemyList{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:17px 0 21px}
+.enemy{border-top:2px solid #78679d;padding-top:8px;text-align:center;font-size:14px;letter-spacing:0}
+.enemy canvas{width:100%;max-width:140px;height:auto;margin:0 auto 9px}
+.enemy span{display:block;color:#cec4eb;font-size:13px;margin-top:6px}
+#changeMode,#enemyBook{font-size:16px;letter-spacing:0}
+#vitals{font-size:min(var(--font),22px)}
+#distance{font-size:34px}
+#playHint{font-size:17px;letter-spacing:0}
+#modeChoice:hover{filter:brightness(1.18)}
+@media(max-aspect-ratio:1/1){#modeChoice{top:49%;font-size:16px}#distance{font-size:24px}#vitals{font-size:17px}}
+@media(min-aspect-ratio:3/5) and (max-aspect-ratio:13/10){#modeChoice{top:56.5%}}
+@media(max-width:600px){#enemyList{grid-template-columns:1fr;gap:4px;margin-top:6px}.enemy{display:grid;grid-template-columns:70px 1fr 1fr;align-items:center;padding:3px 0;font-size:15px;text-align:left}.enemy canvas{width:70px;margin:0}.enemy span{margin:0;text-align:right}#playHint{font-size:13px}#modeOptions button{min-height:54px}}
+@media(max-width:360px){#modeOptions button{padding:9px;gap:5px}#modeOptions button strong{font-size:17px}#modeOptions button span,#modeOptions button small{font-size:12px}#vitals{font-size:14px}}
+@media(max-height:560px) and (orientation:landscape){#modeChoice{top:58.5%;min-height:32px;font-size:13px;padding:8px 17px;min-width:146px}#modeOptions{grid-template-columns:1fr 1fr;margin:9px 0 12px}#levels{width:min(590px,100%)}#modeOptions button{min-height:55px;padding:8px}#modeOptions button strong{font-size:17px}#modeOptions button small{font-size:12px}#levels .columnLabels{display:none}#enemyList{grid-template-columns:repeat(5,1fr)}.enemy{display:block;text-align:center}.enemy canvas{width:70px}.enemy span{text-align:center;font-size:12px}#distance{font-size:24px}#modeTag{font-size:11px;top:calc(100% + 4px)}#playHint{font-size:13px}}
+</style>
+</head>
+<body>
+<main id="game" aria-label="天际疾跑">
+<canvas id="world" aria-label="城市屋顶跑酷，按空格或轻触跳跃，再次跳跃可以二段跳，Shift 键冲刺"></canvas>
+<div id="top">
+  <div class="stats lobby">
+    <div class="stat" aria-label="最佳距离"><svg data-icon="trophy"></svg><span class="label">最佳</span><canvas class="num" id="best"></canvas><span class="unit">m</span></div>
+    <div class="stat" aria-label="拥有金币"><svg data-icon="coin"></svg><canvas class="num" id="bank"></canvas></div>
+  </div>
+  <div class="live" id="vitals"><div id="hearts"></div><div id="meter" aria-label="无敌能量"><div id="charge"></div></div></div>
+  <div class="live" id="distance"><canvas id="meters" class="num"></canvas><b>m</b><span id="modeTag"></span></div>
+  <div class="tools">
+    <button class="icon lobby" id="outfit" aria-label="角色换装" title="角色换装"><svg data-icon="shirt"></svg><i></i></button>
+    <button class="icon lobby" id="audio" aria-label="声音" title="声音开关"><svg data-icon="sound"></svg></button>
+    <button class="icon lobby" id="info" aria-label="玩法说明" title="玩法说明"><svg data-icon="question"></svg></button>
+    <div class="stat live" aria-label="本局金币" style="font-size:var(--font)"><svg data-icon="coin"></svg><canvas id="loot" class="num"></canvas></div>
+    <button class="icon live" id="pause" style="pointer-events:auto" title="暂停 (P)" aria-label="暂停"><svg data-icon="pause"></svg></button>
+  </div>
+</div>
+<div id="hero" class="lobby">
+ <canvas id="logo" aria-label="天际疾跑" role="img"></canvas>
+ <canvas id="english" aria-label="SKYLINE RUSH" role="img"></canvas>
+</div>
+<div id="startBox" class="lobby"><button id="start" class="block gold" aria-label="开始游戏"><span class="shine"></span><svg data-icon="play"></svg><canvas id="startText"></canvas></button></div>
+<button id="modeChoice" class="chip lobby" aria-label="调整难度">难度  进阶</button>
+<div id="guide" class="lobby">
+ <span class="hotkey onlyDesktop"><span class="key">空格</span>跳跃</span>
+ <span class="hotkey onlyDesktop"><span class="key">空格 ×2</span>二段跳</span>
+ <span class="hotkey onlyDesktop"><span class="key">Shift</span>冲刺</span>
+ <span class="touchTip onlyTouch"><svg data-icon="tap"></svg>轻触跳跃</span>
+ <span class="touchTip onlyTouch"><svg data-icon="double"></svg>再点二段跳</span>
+ <span class="touchTip onlyTouch"><svg data-icon="dash"></svg>冲刺</span>
+</div>
+<div id="notice" role="status" class="chip live"></div>
+<button id="dash" class="chip live" aria-label="冲刺"><svg data-icon="dash"></svg><span>冲刺</span></button>
+<button id="jump" class="chip live onlyTouch" aria-label="跳跃"><svg data-icon="double"></svg>跳跃</button>
+<div id="playHint" class="live"></div>
+<div id="veil" hidden>
+ <section class="panel" role="dialog" aria-modal="true" id="help" hidden>
+  <button class="close" aria-label="关闭"><svg data-icon="x"></svg></button>
+  <h1>怎么玩</h1>
+  <div class="how">
+   <b>跳跃</b><span>轻触或按空格，跟着金币跳过缺口和路障。空中还能再跳一次。</span>
+   <b>冲刺</b><span>点左下角或按 Shift，短暂无敌，可击败怪物。各难度有独立的冷却时间。</span>
+   <b>踩踏</b><span>从上方落到怪物头上，可以击败它并反弹。冲锋和俯冲会先亮出感叹号。</span>
+   <b>闪电模式</b><span>金币攒满能量条后，自动开启短暂无敌并吸金。各难度分别计分。</span>
+   <b>空中路线</b><span>踩上蓝色弹板，落到空中平台后再跳，摘到蓝星可得 10 枚金币。</span>
+   <b>道具</b><span>粉心补血，蓝盾挡一次伤害。金币能在衣橱解锁新造型。</span>
+  </div>
+  <button class="block" id="enemyBook">怪物图鉴</button>
+  <button class="block gold closeIt">知道了</button>
+ </section>
+ <section class="panel" role="dialog" aria-modal="true" id="wardrobe" hidden>
+  <button class="close" aria-label="关闭"><svg data-icon="x"></svg></button>
+  <h1>跑酷衣橱</h1><div class="money"><svg data-icon="coin"></svg><span id="purse"></span></div>
+  <div id="turntable">
+   <button class="icon" aria-label="上一个" id="prev"><svg data-icon="left"></svg></button>
+   <canvas id="catView" width="56" height="45"></canvas>
+   <button class="icon" aria-label="下一个" id="next"><svg data-icon="right"></svg></button>
+  </div>
+  <div id="catName"></div><div id="dots"></div>
+  <button class="block gold" id="equip"></button>
+ </section>
+ <section class="panel" role="dialog" aria-modal="true" id="rest" hidden>
+  <h1>游戏暂停</h1>
+  <div class="money"><svg data-icon="coin"></svg><span id="restCount"></span></div>
+  <p id="restTip"></p>
+  <button class="block gold" id="resume">继续奔跑</button>
+  <button class="block" id="changeMode">调整难度并重开</button>
+  <div class="row"><button class="block" id="mute">声音开</button><button class="block" id="homePause">回到首页</button></div>
+ </section>
+ <section class="panel" role="dialog" aria-modal="true" aria-labelledby="levelsTitle" id="levels" hidden>
+  <button class="close" aria-label="关闭"><svg data-icon="x"></svg></button>
+  <h1 id="levelsTitle">选择难度</h1>
+  <div class="columnLabels"><span>难度</span><span>生命 · 冲刺冷却</span><span>最佳距离</span></div>
+  <div id="modeOptions" role="radiogroup" aria-label="难度"></div>
+  <button class="block gold" id="modeConfirm">使用进阶</button>
+ </section>
+ <section class="panel" role="dialog" aria-modal="true" aria-labelledby="enemiesTitle" id="enemies" hidden>
+  <button class="close" aria-label="关闭"><svg data-icon="x"></svg></button>
+  <h1 id="enemiesTitle">怪物图鉴</h1>
+  <div id="enemyList">
+   <div class="enemy"><canvas width="70" height="52"></canvas><b>巡逻螳螂</b><span>左右巡逻</span></div>
+   <div class="enemy"><canvas width="70" height="52"></canvas><b>弹跳软泥</b><span>周期弹跳</span></div>
+   <div class="enemy"><canvas width="70" height="52"></canvas><b>波浪蝙蝠</b><span>波浪飞行</span></div>
+   <div class="enemy"><canvas width="70" height="52"></canvas><b>冲锋甲虫</b><span>蓄力冲锋</span></div>
+   <div class="enemy"><canvas width="70" height="52"></canvas><b>俯冲猎鹰</b><span>俯冲后折返</span></div>
+  </div>
+  <button class="block gold closeIt">返回</button>
+ </section>
+ <section class="panel" role="dialog" aria-modal="true" id="results" hidden>
+  <h1 id="finishText">本次成绩</h1>
+  <div class="n"><span id="finalScore">0</span><small> m</small></div>
+  <div class="money"><svg data-icon="coin"></svg><span id="made">+0</span></div>
+  <p id="recordLine"></p>
+  <div class="row"><button class="block" id="homeOver">回到首页</button><button class="block gold" id="again">再跑一次</button></div>
+ </section>
+</div>
+</main>
+<script>
+'use strict';

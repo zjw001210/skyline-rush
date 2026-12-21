@@ -1,0 +1,21 @@
+function skyBridge(x,to,h){
+ const c=ctx,y=F-h,w=to-x;
+ box(c,x,y,w,9,'#161239');box(c,x+2,y+1,w-4,2,'#bfffff');
+ box(c,x+2,y+3,w-4,1,'#2effed');box(c,x+3,y+5,w-6,3,'#4c3a94');
+ for(let j=x+7;j<to-9;j+=14)box(c,j,y+6,7,1,'#ab8ffa');
+ for(let u of [x+4,to-14]){
+  box(c,u,y+8,10,3,'#25164c');box(c,u+2,y+10,6,2,'#6bdaff');glow(c,u+5,y+12,10,'#23e0ff93');
+  for(let i=0;i<3;i++)box(c,u+3+i*2,y+12,1,round(2+2*sin(run.time*12+u+i)),'#9affff')
+ }
+}
+function gem(x,y,t){
+ x=round(x);y=round(y+sin(t*4)*2);
+ glow(ctx,x,y,20,'#7ff8ffcc');
+ const rows=['      oo      ','     obbo     ','     owbo     ','    owbbbo    ','oooowbbbbboooo','owwwbbbbbbbbbo',' obbbbwwbbbbo ','  opbbwwbbpo  ','   obbbbbbo   ','  oobbbbbboo  ','  obbbppbbbo  ','  obppooopbo  ','  opoo  oopo  ','  oo      oo  '];
+ const ink={o:'#292055',b:'#62fcff',w:'#f4ffff',p:'#7982ef'};
+ for(let j=0;j<rows.length;j++)for(let i=0;i<14;i++){
+  const col=ink[rows[j][i]];if(col)box(ctx,x+i-7,y+j-7,1,1,col)
+ }
+ star(ctx,x+9,y-5,'#fff',1+round(abs(sin(t*4))));
+ star(ctx,x-9,y+5,'#fff',1)
+}
