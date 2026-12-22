@@ -147,7 +147,7 @@ function cat(c,x,y,size,skin,t,pose,phase,vy){
  const colors={'#':d,s,h,w,d:m,e,W:'#f4ffff'};
  c.save();c.translate(round(x),round(y));c.scale(size,size);
  const b=(x,y,a,v,col)=>box(c,x,y,a,v,col),ln=(x,y,u,v,col,k)=>line(c,x,y,u,v,col,k);
- const idle=pose==='idle',flying=pose==='air',fast=pose==='dash',step=sin(phase),bounce=idle?round(sin(t*3)*.7):fast?4:flying?-1:round(-abs(step)*2);
+ const idle=pose==='idle',flying=pose==='air',fast=pose==='fever',step=sin(phase),bounce=idle?round(sin(t*3)*.7):fast?4:flying?-1:round(-abs(step)*2);
  const lean=idle?0:fast?5:3,cy=bounce;
  // Tail, loose scarf ends, and jointed legs.
  for(let i=0;i<14;i++){

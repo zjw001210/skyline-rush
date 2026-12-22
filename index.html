@@ -243,7 +243,7 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 </head>
 <body>
 <main id="game" aria-label="天际疾跑">
-<canvas id="world" aria-label="城市屋顶跑酷，空格或轻触跳跃，鼠标右键、右方向键或 D 冲刺，Shift 射击，每发消耗本局一枚金币"></canvas>
+<canvas id="world" aria-label="城市屋顶跑酷，空格或轻触跳跃，Shift 或点击射击按钮发射子弹，每发消耗本局一枚金币"></canvas>
 <div id="top">
   <div class="stats lobby">
     <div class="stat" aria-label="最佳积分"><svg data-icon="trophy"></svg><span class="label">最佳</span><canvas class="num" id="best"></canvas><span class="unit">分</span></div>
@@ -268,7 +268,6 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 <div id="guide" class="lobby">
  <span class="hotkey onlyDesktop"><span class="key">空格</span>跳跃</span>
  <span class="hotkey onlyDesktop"><span class="key">空格 ×2</span>二段跳</span>
- <span class="hotkey onlyDesktop"><span class="key">右键 / → / D</span>冲刺</span>
  <span class="hotkey onlyDesktop"><span class="key">Shift</span>射击</span>
  <span class="touchTip onlyTouch"><svg data-icon="tap"></svg>轻触跳跃</span>
  <span class="touchTip onlyTouch touchDouble"><svg data-icon="double"></svg>再点二段跳</span>
@@ -284,7 +283,6 @@ svg{shape-rendering:crispEdges;fill:currentColor}
   <h1>怎么玩</h1>
   <div class="how">
    <b>跳跃</b><span>轻触或按空格，跟着金币跳过缺口和路障。空中还能再跳一次。</span>
-   <b class="onlyDesktop">冲刺</b><span class="onlyDesktop">鼠标右键、→ 或 D 都可冲刺。Mac 也可按住 Control 单击。</span>
    <b>射击</b><span>按 Shift 或点左下角射击键，长按连发。每发花本局 1 枚金币，跳起可射中空中怪物。剩余金币可用于换装。</span>
    <b>踩踏</b><span>落到怪物头上可以反弹。随机怪群会巡逻、追击、弹射和俯冲，留意蓄力预警。</span>
    <b>积分</b><span>跑动距离 × 难度倍率 × 当前速度。暂停时可以调速，仅影响之后的积分。</span>
@@ -318,7 +316,7 @@ svg{shape-rendering:crispEdges;fill:currentColor}
  <section class="panel" role="dialog" aria-modal="true" aria-labelledby="levelsTitle" id="levels" hidden>
   <button class="close" aria-label="关闭"><svg data-icon="x"></svg></button>
   <h1 id="levelsTitle">选择难度</h1>
-  <div class="columnLabels"><span>难度</span><span>生命 · 冲刺冷却</span><span>最高积分</span></div>
+  <div class="columnLabels"><span>难度</span><span>生命 · 闪电门槛</span><span>最高积分</span></div>
   <div id="modeOptions" role="radiogroup" aria-label="难度"></div>
   <div class="speedSettings"><label for="speedMenu">跑速<output id="speedValueMenu">1.00×</output></label><input id="speedMenu" type="range" min="0.75" max="2" step="0.05" value="1" aria-label="初始速度"><div class="speedScale"><span>0.75×</span><span id="speedBonusMenu"></span><span>2.00×</span></div></div>
   <button class="block gold" id="modeConfirm">使用进阶</button>
@@ -380,7 +378,6 @@ const icons={
  right:[16,16,'M6 1H3v3h2v2h2v2h2v1H7v2H5v2H3v3h3v-2h2v-2h2v-2h2V7h-2V5H8V3H6z'],
  x:[12,12,'M0 0h3v2h2v2h2V2h2V0h3v3h-2v2H8v2h2v2h2v3H9v-2H7V8H5v2H3v2H0V9h2V7h2V5H2V3H0z'],
  double:[18,16,'M7 0h4v2h3v2h2v3h-3V6h-2V4H7v2H5v1H2V4h2V2h3zm0 8h4v2h3v2h2v3h-3v-1h-2v-2H7v2H5v1H2v-3h2v-2h3z'],
- dash:[23,14,'M1 1h6v2h2v2h2v4H9v2H7v2H1v-2h2V9h2V7h1V6H5V5H3V3H1zm10 0h6v2h2v2h2v4h-2v2h-2v2h-6v-2h2V9h2V7h1V6h-1V5h-2V3h-2z'],
  tap:[18,18,'M5 0h5v1h2v2h1v2h-2V3H9V2H6v1H4v3H2V3h1V1h2zm1 4h3v4h3v1h3v1h2v5h-1v3H7v-2H5v-2H3v-2H1v-2h3v1h2z'],
  heart:[15,13,'<path fill="#ff4c76" d="M2 0h4v1h1v1h1V1h1V0h4v1h1v1h1v5h-2v2h-2v2H9v2H6v-2H4V9H2V7H0V2h1V1h1z"/><path fill="#ffb9b0" d="M2 2h3v1H3v2H2z"/><path fill="#ce2656" d="M6 11h3V9h2V7h2V5h2v2h-2v2h-2v2H9v2H6z"/>']
 };
@@ -831,7 +828,7 @@ function cat(c,x,y,size,skin,t,pose,phase,vy){
  const colors={'#':d,s,h,w,d:m,e,W:'#f4ffff'};
  c.save();c.translate(round(x),round(y));c.scale(size,size);
  const b=(x,y,a,v,col)=>box(c,x,y,a,v,col),ln=(x,y,u,v,col,k)=>line(c,x,y,u,v,col,k);
- const idle=pose==='idle',flying=pose==='air',fast=pose==='dash',step=sin(phase),bounce=idle?round(sin(t*3)*.7):fast?4:flying?-1:round(-abs(step)*2);
+ const idle=pose==='idle',flying=pose==='air',fast=pose==='fever',step=sin(phase),bounce=idle?round(sin(t*3)*.7):fast?4:flying?-1:round(-abs(step)*2);
  const lean=idle?0:fast?5:3,cy=bounce;
  // Tail, loose scarf ends, and jointed legs.
  for(let i=0;i<14;i++){
@@ -1177,7 +1174,7 @@ const sound = (() => {
       case 'power': run([60, 67, 72, 76, 79, 84], .053, .26); break;
       case 'over': run([72, 67, 64, 57], .16, .43); break;
       case 'click': note(fx, t, 75, .068, .089, 'sine', 70); break;
-      case 'dash': hiss(fx, t, .32, .22, 1400); note(fx, t, 64, .21, .078, 'sine', 45); break;
+      case 'shield': hiss(fx, t, .32, .22, 1400); note(fx, t, 64, .21, .078, 'sine', 45); break;
       case 'heal': run([72, 76, 81], .09, .29); break;
       case 'record': run([69, 72, 76, 81, 79, 84], .106, .39); break;
     }
@@ -1205,10 +1202,10 @@ const sound = (() => {
 })();
 
 const difficulties=[
- {name:'休闲',color:'#69efcc',base:112,cap:153,spacing:2.55,minSpace:2.05,hp:4,cool:2.7,goal:26,fever:4.8,immune:1.55,warning:.76,heal:7,shield:8},
- {name:'进阶',color:'#ffdd54',base:143,cap:196,spacing:1.88,minSpace:1.38,hp:3,cool:3.3,goal:38,fever:2.7,immune:1.08,warning:.60,heal:13,shield:15},
- {name:'困难',color:'#ff9c65',base:165,cap:220,spacing:1.70,minSpace:1.18,hp:3,cool:3.8,goal:47,fever:2.2,immune:.95,warning:.53,heal:17,shield:21},
- {name:'极限',color:'#ff6597',base:189,cap:250,spacing:1.55,minSpace:1.02,hp:2,cool:4.3,goal:58,fever:1.7,immune:.82,warning:.47,heal:24,shield:28}
+ {name:'休闲',color:'#69efcc',base:112,cap:153,spacing:2.55,minSpace:2.05,hp:4,goal:26,fever:4.8,immune:1.55,warning:.76,heal:7,shield:8},
+ {name:'进阶',color:'#ffdd54',base:143,cap:196,spacing:1.88,minSpace:1.38,hp:3,goal:38,fever:2.7,immune:1.08,warning:.60,heal:13,shield:15},
+ {name:'困难',color:'#ff9c65',base:165,cap:220,spacing:1.70,minSpace:1.18,hp:3,goal:47,fever:2.2,immune:.95,warning:.53,heal:17,shield:21},
+ {name:'极限',color:'#ff6597',base:189,cap:250,spacing:1.55,minSpace:1.02,hp:2,goal:58,fever:1.7,immune:.82,warning:.47,heal:24,shield:28}
 ];
 const monsterKinds=['patrol','hopper','flyer','charger','diver','sentry','hunter','orbiter'];
 const monsterNames={patrol:'巡逻螳螂',hopper:'弹跳软泥',flyer:'波浪蝙蝠',charger:'冲锋甲虫',diver:'俯冲猎鹰',sentry:'弹射守卫',hunter:'跃击追猎者',orbiter:'环绕电球'};
@@ -1448,7 +1445,7 @@ function drawPlayerShots(r, screenX) {
 // The runner stays at X. All level objects use distance along the track and height above the roof.
 function newRun(){
  const mode=profile.mode,config=difficulties[mode];
- const r={d:0,time:0,h:0,vy:0,ground:true,hang:.16,jumps:0,buffer:0,dash:0,cool:0,dashBuffer:0,immune:0,shield:false,
+ const r={d:0,time:0,h:0,vy:0,ground:true,hang:.16,jumps:0,buffer:0,immune:0,shield:false,
   mode,config,hp:config.hp,coins:0,energy:0,fever:0,flash:0,shake:0,kick:0,stage:0,stageFade:0,next:config.base*3.7,index:0,last:'',note:0,
   previous:profile.scores[mode],factor:profile.speed,score:0,wave:0,maxPack:0,bullets:[],playerShots:[],fireDelay:0,fireInputs:new Set(),shotsFired:0,terrain:[{l:-1000,u:610,a:0,b:0}],terrainEnd:610,terrainHeight:0,
   particles:[],ghosts:[],bridges:[],gems:0,kills:0,monsters:[],pickups:[],traps:[],holes:[],rand:rng(Date.now()),lastHint:'',speed:config.base,slow:0};
@@ -1530,7 +1527,6 @@ function burst(x,y,color,n=8,speed=68){
 function jump(){
  if(state!=='play')return;
  const r=run;
- r.dash=0;
  const first=r.ground||r.hang>0;
  if(!first&&r.jumps>=2){r.buffer=.17;return}
  r.buffer=0;r.hang=0;r.jumps=first?1:2;r.ground=false;r.vy=first?285:252;r.h+=.6;
@@ -1538,18 +1534,11 @@ function jump(){
  burst(r.d,r.h,first?'#9bdbff':'#61fff8',first?6:13);
  sound.play(first?'jump':'double')
 }
-function dash(){
- if(state!=='play')return;
- const r=run;
- if(r.cool>0){r.dashBuffer=.15;return}
- r.dashBuffer=0;r.cool=r.config.cool;r.dash=.34;r.vy=0;r.h=max(groundAt(r,r.d)+1,r.h);r.ghosts=[];r.ground=false;
- burst(r.d,r.h+13,'#63f3ff',16,88);sound.play('dash')
-}
 function hit(fall){
  const r=run;
- if(r.immune>0||r.fever>0||r.dash>0)return;
+ if(r.immune>0||r.fever>0)return;
  if(r.shield){
-  r.shield=false;tell('护盾挡住了！',1.12,'#93fbff');burst(r.d,r.h+13,'#6bfaff',15);sound.play('dash')
+  r.shield=false;tell('护盾挡住了！',1.12,'#93fbff');burst(r.d,r.h+13,'#6bfaff',15);sound.play('shield')
  }else{
   r.hp--;r.shake=.19;r.flash=.24;r.slow=.16;
   burst(r.d,r.h+14,'#ff3e60',17,105);
@@ -1574,7 +1563,7 @@ function pickup(o){
   if(!r.fever)r.energy+=amount;
   if(amount>1)tell('金币  +3',.8,'#ffdf64');
   if(r.energy>=r.config.goal){
-   r.fever=r.config.fever;r.energy=0;r.cool=0;
+   r.fever=r.config.fever;r.energy=0;
    tell('闪电模式！  无敌吸金',1.6,'#ffe351');sound.play('power');burst(r.d,r.h+15,'#fff140',22,120)
   }else sound.play('coin');
   burst(o.x,o.y,'#ffce30',5,46)
@@ -1586,8 +1575,7 @@ function tick(dt){
  r.time+=dt;
  r.fireDelay=max(0,r.fireDelay-dt);
  if(r.fireInputs.size && r.fireDelay===0) fireShot();
- for(const k of ['buffer','hang','cool','immune','dash','dashBuffer','kick','flash','shake','note','stageFade','fever'])r[k]=max(0,r[k]-dt);
- if(r.dashBuffer>0&&r.cool<=0)dash();
+ for(const k of ['buffer','hang','immune','kick','flash','shake','note','stageFade','fever'])r[k]=max(0,r[k]-dt);
  const v=pace(r.d,r.mode);
  // Hold a consistent jump arc around the springboards, even during a coin rush.
  let boost=1;
@@ -1598,7 +1586,7 @@ function tick(dt){
    boost=min(boost,1+.18*clamp(outside/(.32*v),0,1))
   }
  }
- r.speed=v*r.factor*(r.dash?1.92:boost);
+ r.speed=v*r.factor*boost;
  const was=r.d;
  const wasH=r.h;
  const oldGround=groundAt(r,was);
@@ -1606,39 +1594,33 @@ function tick(dt){
  r.score+=(r.d-was)*r.factor*[1,1.4,1.9,2.5][r.mode]/10;
  fillTrack(r);
  const hole=r.holes.find(o=>r.d>o.left+4&&r.d<o.right-4);
- const immune=r.fever>0||r.dash>0||r.immune>0;
+ const immune=r.fever>0||r.immune>0;
  if(hole&&immune)hole.safe=true;
  const roof=groundAt(r,r.d);
- if(r.dash){r.h=max(r.h,roof+1)}
- if(r.dash<=0){
-  const below=hole&&!hole.safe;
-  // One-way ledges only catch the player on descent from above.
-  const ledge=r.bridges.find(b=>r.d>=b.left-3&&r.d<=b.right+3&&r.h>=b.y);
-  const surface=ledge?ledge.y:roof,oldH=r.h;
-  if(r.ground&&abs(surface-oldGround)<9&&!below)r.h=surface;
-  r.vy-=660*dt;
-  r.h+=r.vy*dt;
-  if(!below&&r.h<=surface){
-   if((oldH<surface-9||surface-oldGround>10)&&oldH<surface-7&&!immune){
-    hit(false);if(state!=='play')return
-   }else{
-    if(!r.ground&&r.vy<-128)burst(r.d,surface+1,'#9a8ef3',6,44);
-    r.h=surface;r.vy=0;r.jumps=0;r.ground=true;r.hang=.16;
-    if(r.buffer>0)jump()
-   }
+ const below=hole&&!hole.safe;
+ // One-way ledges only catch the player on descent from above.
+ const ledge=r.bridges.find(b=>r.d>=b.left-3&&r.d<=b.right+3&&r.h>=b.y);
+ const surface=ledge?ledge.y:roof,oldH=r.h;
+ if(r.ground&&abs(surface-oldGround)<9&&!below)r.h=surface;
+ r.vy-=660*dt;
+ r.h+=r.vy*dt;
+ if(!below&&r.h<=surface){
+  if((oldH<surface-9||surface-oldGround>10)&&oldH<surface-7&&!immune){
+   hit(false);if(state!=='play')return
   }else{
-   r.ground=false;
-   if(r.h<roof-25&&below){hole.safe=true;hit(true);if(state!=='play')return}
-
+   if(!r.ground&&r.vy<-128)burst(r.d,surface+1,'#9a8ef3',6,44);
+   r.h=surface;r.vy=0;r.jumps=0;r.ground=true;r.hang=.16;
+   if(r.buffer>0)jump()
   }
- }else if(r.dash<dt+.00001&&r.buffer>0){
-  r.dash=0;jump()
+ }else{
+  r.ground=false;
+  if(r.h<roof-25&&below){hole.safe=true;hit(true);if(state!=='play')return}
  }
  for(let o of r.traps){
   if(o.spent||abs(o.x-r.d)>14)continue;
   if(o.kind==='pad'){
    const floor=groundAt(r,o.x);
-   if(r.h<floor+9&&r.vy<=0&&!r.dash){
+   if(r.h<floor+9&&r.vy<=0){
     r.vy=405;r.h=floor+6;r.jumps=1;r.hang=0;r.ground=false;o.spent=true;r.kick=.31;
     burst(r.d,r.h,'#62fff4',14);sound.play('double')
    }
@@ -1650,7 +1632,7 @@ function tick(dt){
  for(const b of r.bullets){
   b.x+=b.vx*dt;b.life-=dt;
   if(abs(b.x-r.d)<10&&r.h+26>b.y-2&&r.h+2<b.y+3){
-   b.life=0;if(!r.immune&&!r.dash&&!r.fever){hit(false);if(state!=='play')return}
+   b.life=0;if(!r.immune&&!r.fever){hit(false);if(state!=='play')return}
   }
   if(b.y<groundAt(r,b.x))b.life=0
  }
@@ -1661,7 +1643,7 @@ function tick(dt){
   if(o.dead)continue;
   if(abs(o.x-r.d)>=o.w+7)continue;
   const top=o.h+o.height;
-  if(r.dash||r.fever){
+  if(r.fever){
    if(r.h+28>o.h&&r.h<top)defeat(o);
   }else if(r.vy<0&&wasH>=top-5&&r.h<=top+2&&r.h>o.h+4){
    defeat(o,true)
@@ -1679,10 +1661,10 @@ function tick(dt){
  }
  if(!still){
   if(r.ground&&floor(r.d/8)>floor(was/8))particle(r.d-8,r.h+1,-9,18,'#9383c9',.18,2);
-  if(r.dash||r.fever){
+  if(r.fever){
    if(floor(r.d/6)>floor(was/6)){
     r.ghosts.push({d:r.d,h:r.h,t:r.time});
-    particle(r.d-8,r.h+Math.random()*31,-81,4,r.fever?'#ffdb4d':'#85fcff',.28,3,0)
+    particle(r.d-8,r.h+Math.random()*31,-81,4,'#ffdb4d',.28,3,0)
    }
   }
  }
@@ -1725,7 +1707,7 @@ function drawRun(){
  }
  for(const s of r.ghosts){
   ctx.globalAlpha=max(0,.38-2.1*(t-s.t));
-  cat(ctx,sx(s.d),F-s.h,1,profile.skin,t,'dash',pos*.18,r.vy)
+  cat(ctx,sx(s.d),F-s.h,1,profile.skin,t,'fever',pos*.18,r.vy)
  }
  ctx.globalAlpha=1;
  const y=round(F-r.h);
@@ -1747,65 +1729,14 @@ function drawRun(){
  if(r.immune&&floor(r.immune*9)%2===0)ctx.globalAlpha=.56;
  if(r.ground)box(ctx,X-12,y-1,24,2,'#17143b');
  glow(ctx,X,y-18,25,'#f497c149');
- if(r.kick&&!r.dash&&!r.ground&&!still){
+ if(r.kick&&!r.ground&&!still){
   ctx.save();ctx.translate(X,y-16);
   ctx.rotate(-TAU*round(r.kick/.31*16)/16);
   cat(ctx,0,16,1,profile.skin,t,'air',pos*.174,r.vy);ctx.restore()
- }else cat(ctx,X,y,1,profile.skin,t,r.dash?'dash':!r.ground?'air':'run',pos*.174,r.vy);
+ }else cat(ctx,X,y,1,profile.skin,t,r.fever?'fever':!r.ground?'air':'run',pos*.174,r.vy);
  ctx.globalAlpha=1;ctx.restore();
  if(r.flash)box(ctx,0,0,W,H,'rgba(255,53,80,'+r.flash*.8+')');
  if(r.stageFade&&!still)box(ctx,0,0,W,H,'rgba(255,210,240,'+r.stageFade*.52+')')
-}
-
-function bindMouseDash(surface, isPlaying, requestDash) {
- let heldButton = null;
- let lastDown = -Infinity;
- let lastRelease = -Infinity;
- let lastMenu = -Infinity;
- let pointerType = 'mouse';
- const eventTail = 250;
-
- function down(event) {
-  if (event.pointerType) pointerType = event.pointerType;
-  if (event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents) return;
-  const secondary = event.button === 2 || (event.button === 0 && event.ctrlKey);
-  if (!secondary || !isPlaying()) return;
-  event.preventDefault();
-  event.stopImmediatePropagation(); // A Mac Control-click can arrive as a primary click.
-  const now = performance.now();
-  if (event.type === 'mousedown' && heldButton !== null && now - lastDown < eventTail) return;
-  pointerType = 'mouse';
-  heldButton = event.button;
-  lastDown = now;
-  if (now - lastMenu > eventTail) requestDash();
- }
-
- function up(event) {
-  if (heldButton === null || (heldButton !== event.button && event.buttons !== 0)) return;
-  heldButton = null;
-  lastRelease = performance.now();
-  lastMenu = -Infinity;
- }
-
- function menu(event) {
-  event.preventDefault();
-  if (!isPlaying() || event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents) return;
-  if (!event.pointerType && pointerType === 'touch') return;
-  const now = performance.now();
-  if (heldButton === null && now - lastRelease > eventTail && now - lastMenu > eventTail) {
-   lastMenu = now;
-   requestDash();
-  }
- }
-
- function reset() { heldButton = null; lastDown = lastRelease = lastMenu = -Infinity; }
- surface.addEventListener('pointerdown', down, {capture:true, passive:false});
- surface.addEventListener('mousedown', down, {capture:true, passive:false});
- surface.addEventListener('contextmenu', menu, {capture:true, passive:false});
- window.addEventListener('pointerup', up, true);
- window.addEventListener('mouseup', up, true);
- window.addEventListener('pointercancel', reset, true);
- window.addEventListener('blur', reset);
 }
 
 let chosen=profile.skin;
@@ -1912,7 +1843,7 @@ function showLevels(){
   const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-label',c.name);
   b.style.setProperty('--accent',c.color);
   const title=document.createElement('strong');title.textContent=c.name;
-  const meta=document.createElement('span');meta.textContent=c.hp+' ♥  ·  '+c.cool.toFixed(1)+'s';
+  const meta=document.createElement('span');meta.textContent=c.hp+' ♥  ·  闪电 '+c.goal;
   const best=document.createElement('small');best.textContent=profile.scores[i]+' 分';
   b.append(title,meta,best);b.onclick=()=>chooseMode(i);$('modeOptions').append(b)
  });
@@ -1967,7 +1898,6 @@ $('speedRest').oninput=()=>{run.factor=Number($('speedRest').value);profile.spee
 document.querySelectorAll('.close,.closeIt').forEach(e=>e.onclick=closePanel);
 $('veil').onclick=e=>{if(e.target===$('veil')&&state==='home')setPanel()};
 updateAudio();modeLabel();
-bindMouseDash(game,()=>state==='play',dash);
 game.addEventListener('pointerdown',ev=>{
  if(ev.button!==0)return;
  const btn=ev.target.closest('button');
@@ -1999,7 +1929,7 @@ document.addEventListener('keydown',e=>{
   return;
  }
  if(e.target===$('shoot')&&(k==='Enter'||k==='Space'))return;
- if(![...keys,...pauseKeys,'Enter','KeyM','KeyD','ArrowLeft','ArrowRight'].includes(k))return;
+ if(![...keys,...pauseKeys,'Enter','KeyM','ArrowLeft','ArrowRight'].includes(k))return;
  if((k==='Space'||k==='Enter')&&document.activeElement?.matches('button:focus-visible')&&state!=='play')return;
  e.preventDefault();if(e.repeat)return;
  if(k==='KeyM'){switchAudio();return}
@@ -2013,7 +1943,6 @@ document.addEventListener('keydown',e=>{
  if(state==='play'){
   if(pauseKeys.includes(k))pause();
   else if(keys.includes(k))jump();
-  else if(k==='KeyD'||k==='ArrowRight')dash()
  }else if(state==='pause'){
   if(pauseKeys.includes(k)||k==='Space'||k==='Enter')resume()
  }else if(state==='over'){

@@ -229,7 +229,7 @@ const sound = (() => {
       case 'power': run([60, 67, 72, 76, 79, 84], .053, .26); break;
       case 'over': run([72, 67, 64, 57], .16, .43); break;
       case 'click': note(fx, t, 75, .068, .089, 'sine', 70); break;
-      case 'dash': hiss(fx, t, .32, .22, 1400); note(fx, t, 64, .21, .078, 'sine', 45); break;
+      case 'shield': hiss(fx, t, .32, .22, 1400); note(fx, t, 64, .21, .078, 'sine', 45); break;
       case 'heal': run([72, 76, 81], .09, .29); break;
       case 'record': run([69, 72, 76, 81, 79, 84], .106, .39); break;
     }

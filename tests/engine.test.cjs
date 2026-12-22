@@ -12,7 +12,7 @@ const still=true,sound={play(){}},$=()=>({style:{}}),save=()=>{},buildSky=()=>{}
 const src=['difficulty','terrain','shooting','engine'].map(f=>fs.readFileSync(path.join(__dirname,'../src',f),'utf8')).join('\n');
 vm.runInContext(boot+src+`
 function reset(mode=1,seed=42){profile.mode=mode;state='play';run=newRun();run.rand=rng(seed);return run}
-this.api={reset,tick,jump,dash,createMonster,moveMonster,defeat,pickup,difficulties,monsterKinds,pace,groundAt,fireShot,pressFire,releaseFire,advancePlayerShots,
+this.api={reset,tick,jump,createMonster,moveMonster,defeat,pickup,difficulties,monsterKinds,pace,groundAt,fireShot,pressFire,releaseFire,advancePlayerShots,
  get state(){return state},get run(){return run},get profile(){return profile},
  viewport(w){W=w;X=min(w*.225,135)},
  single(mode,kind){const r=reset(mode);r.next=1e9;r.terrain=[{l:-1e9,u:1e9,a:0,b:0}];r.terrainEnd=1e9;r.pickups=[];r.traps=[];r.holes=[];r.bridges=[];r.monsters=[createMonster(kind,r.config.base*2,r)];return r}
@@ -72,10 +72,6 @@ for(const obstruction of ['crate','roof']){
 for(let mode=0;mode<4;mode++){
  const r=api.reset(mode);
  check(r.hp===api.difficulties[mode].hp,'Initial HP');
- api.dash();check(r.cool===r.config.cool,'Difficulty cooldown');
- const d=r.dash;api.dash();check(r.dash===d,'No repeated dash before cooldown');
- api.jump();check(r.dash===0&&r.vy===285,'Jump immediately interrupts dash');
- r.dash=0;r.cool=0;
  for(let j=0;j<r.config.goal;j++)api.pickup({x:r.d,y:18,kind:'coin'});
  check(r.fever===r.config.fever&&r.energy===0,'Difficulty-specific fever');
  const o=api.createMonster('patrol',0,r);o.h=0;o.height=21;
@@ -87,10 +83,10 @@ for(let mode=0;mode<4;mode++){
 const solos=[];
 for(let mode=0;mode<4;mode++)for(const kind of api.monsterKinds){
  let successes=0,winning=[];
- for(const style of ['run','jump','double','dash'])for(let lead=.08;lead<=1.01;lead+=.06){
+ for(const style of ['run','jump','double'])for(let lead=.08;lead<=1.01;lead+=.06){
   const r=api.single(mode,kind),hp=r.hp,at=2-lead;let jumped=false,second=false;
   for(let t=0;t<3.3&&api.state==='play';t+=1/120){
-   if(t>=at&&!jumped){jumped=true;if(style==='dash')api.dash();else if(style!=='run')api.jump()}
+   if(t>=at&&!jumped){jumped=true;if(style!=='run')api.jump()}
    if(style==='double'&&t>=at+.3&&!second){second=true;api.jump()}
    api.tick(1/120)
   }
@@ -108,7 +104,6 @@ for(const w of [300,570])for(let mode=0;mode<4;mode++)for(const style of ['idle'
   for(let t=0;t<120&&api.state==='play';t+=1/120){
    if(style==='active'){
     const near=r.monsters.filter(o=>!o.dead&&o.x>r.d-18&&o.x-r.d<r.speed*.55);
-    if(near.some(o=>o.warn||o.kind==='hopper')&&r.cool<=0)api.dash();
     if(r.ground&&t>nextJump){
    const m=near.find(o=>o.kind!=='flyer');
      const trap=r.traps.find(o=>!o.spent&&o.kind!=='pad'&&o.x>r.d&&o.x-r.d<r.speed*.45);
@@ -133,17 +128,15 @@ for(let mode=0;mode<4;mode++)for(const factor of [.75,1,1.25,1.6,2]){
  check(Math.abs(r.score-previousScore-(r.d-previousDistance)*factor*[1,1.4,1.9,2.5][mode]/10)<1e-8,'Score uses actual speed');
  const s=r.score;r.factor=2;check(r.score===s,'Speed change does not alter past score');
  r.immune=10000;
+ let sawRamp=false,sawStep=false;
  for(let i=0;i<120*180;i++){
-  if(i%31===0)api.jump();if(i%167===0)api.dash();api.tick(1/120);
+  if(i%31===0)api.jump();api.tick(1/120);
+  if(r.terrain.some(t=>t.a!==t.b))sawRamp=true;
+  if(r.terrain.some(t=>t.step))sawStep=true;
   check(Number.isFinite(r.d+r.h+r.score)&&r.terrain.length<50&&r.bullets.length<60,'High speed and varied ground stability')
  }
  check(r.maxPack>=2,'Random groups occur');
- check(r.terrain.some(s=>s.a!==s.b)&&r.terrain.some(s=>s.step),'Both ramps and steps occur');
-}
-{
- const r=api.reset(1);r.cool=.10;api.dash();check(r.dash===0&&r.dashBuffer>0,'Dash request buffers at cooldown end');
- for(let i=0;i<14;i++)api.tick(1/120);
- check(r.dash>0,'Buffered dash fires at cooldown end');
+ check(sawRamp&&sawStep,'Both ramps and steps occur');
 }
 {
  const r=api.single(1,'flyer');r.monsters=[];r.h=1;r.vy=-140;r.ground=false;r.hang=0;r.jumps=2;

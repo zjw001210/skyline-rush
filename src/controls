@@ -102,7 +102,7 @@ function showLevels(){
   const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-label',c.name);
   b.style.setProperty('--accent',c.color);
   const title=document.createElement('strong');title.textContent=c.name;
-  const meta=document.createElement('span');meta.textContent=c.hp+' ♥  ·  '+c.cool.toFixed(1)+'s';
+  const meta=document.createElement('span');meta.textContent=c.hp+' ♥  ·  闪电 '+c.goal;
   const best=document.createElement('small');best.textContent=profile.scores[i]+' 分';
   b.append(title,meta,best);b.onclick=()=>chooseMode(i);$('modeOptions').append(b)
  });
@@ -157,7 +157,6 @@ $('speedRest').oninput=()=>{run.factor=Number($('speedRest').value);profile.spee
 document.querySelectorAll('.close,.closeIt').forEach(e=>e.onclick=closePanel);
 $('veil').onclick=e=>{if(e.target===$('veil')&&state==='home')setPanel()};
 updateAudio();modeLabel();
-bindMouseDash(game,()=>state==='play',dash);
 game.addEventListener('pointerdown',ev=>{
  if(ev.button!==0)return;
  const btn=ev.target.closest('button');
@@ -189,7 +188,7 @@ document.addEventListener('keydown',e=>{
   return;
  }
  if(e.target===$('shoot')&&(k==='Enter'||k==='Space'))return;
- if(![...keys,...pauseKeys,'Enter','KeyM','KeyD','ArrowLeft','ArrowRight'].includes(k))return;
+ if(![...keys,...pauseKeys,'Enter','KeyM','ArrowLeft','ArrowRight'].includes(k))return;
  if((k==='Space'||k==='Enter')&&document.activeElement?.matches('button:focus-visible')&&state!=='play')return;
  e.preventDefault();if(e.repeat)return;
  if(k==='KeyM'){switchAudio();return}
@@ -203,7 +202,6 @@ document.addEventListener('keydown',e=>{
  if(state==='play'){
   if(pauseKeys.includes(k))pause();
   else if(keys.includes(k))jump();
-  else if(k==='KeyD'||k==='ArrowRight')dash()
  }else if(state==='pause'){
   if(pauseKeys.includes(k)||k==='Space'||k==='Enter')resume()
  }else if(state==='over'){

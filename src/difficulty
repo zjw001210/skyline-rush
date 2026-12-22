@@ -1,8 +1,8 @@
 const difficulties=[
- {name:'休闲',color:'#69efcc',base:112,cap:153,spacing:2.55,minSpace:2.05,hp:4,cool:2.7,goal:26,fever:4.8,immune:1.55,warning:.76,heal:7,shield:8},
- {name:'进阶',color:'#ffdd54',base:143,cap:196,spacing:1.88,minSpace:1.38,hp:3,cool:3.3,goal:38,fever:2.7,immune:1.08,warning:.60,heal:13,shield:15},
- {name:'困难',color:'#ff9c65',base:165,cap:220,spacing:1.70,minSpace:1.18,hp:3,cool:3.8,goal:47,fever:2.2,immune:.95,warning:.53,heal:17,shield:21},
- {name:'极限',color:'#ff6597',base:189,cap:250,spacing:1.55,minSpace:1.02,hp:2,cool:4.3,goal:58,fever:1.7,immune:.82,warning:.47,heal:24,shield:28}
+ {name:'休闲',color:'#69efcc',base:112,cap:153,spacing:2.55,minSpace:2.05,hp:4,goal:26,fever:4.8,immune:1.55,warning:.76,heal:7,shield:8},
+ {name:'进阶',color:'#ffdd54',base:143,cap:196,spacing:1.88,minSpace:1.38,hp:3,goal:38,fever:2.7,immune:1.08,warning:.60,heal:13,shield:15},
+ {name:'困难',color:'#ff9c65',base:165,cap:220,spacing:1.70,minSpace:1.18,hp:3,goal:47,fever:2.2,immune:.95,warning:.53,heal:17,shield:21},
+ {name:'极限',color:'#ff6597',base:189,cap:250,spacing:1.55,minSpace:1.02,hp:2,goal:58,fever:1.7,immune:.82,warning:.47,heal:24,shield:28}
 ];
 const monsterKinds=['patrol','hopper','flyer','charger','diver','sentry','hunter','orbiter'];
 const monsterNames={patrol:'巡逻螳螂',hopper:'弹跳软泥',flyer:'波浪蝙蝠',charger:'冲锋甲虫',diver:'俯冲猎鹰',sentry:'弹射守卫',hunter:'跃击追猎者',orbiter:'环绕电球'};

@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {Script} from 'node:vm';
-const order=['art','scenery','sprites','extras','frame','audio.js','difficulty','terrain','shooting','engine','mouse-dash','controls'];
+const order=['art','scenery','sprites','extras','frame','audio.js','difficulty','terrain','shooting','engine','controls'];
 const js=order.map(name=>readFileSync(new URL('src/'+name,import.meta.url),'utf8')).join('\n');
 new Script(js);
 const inlineIcon='data:image/png;base64,'+readFileSync(new URL('src/icon-64.png',import.meta.url)).toString('base64');

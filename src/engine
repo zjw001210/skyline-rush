@@ -1,7 +1,7 @@
 // The runner stays at X. All level objects use distance along the track and height above the roof.
 function newRun(){
  const mode=profile.mode,config=difficulties[mode];
- const r={d:0,time:0,h:0,vy:0,ground:true,hang:.16,jumps:0,buffer:0,dash:0,cool:0,dashBuffer:0,immune:0,shield:false,
+ const r={d:0,time:0,h:0,vy:0,ground:true,hang:.16,jumps:0,buffer:0,immune:0,shield:false,
   mode,config,hp:config.hp,coins:0,energy:0,fever:0,flash:0,shake:0,kick:0,stage:0,stageFade:0,next:config.base*3.7,index:0,last:'',note:0,
   previous:profile.scores[mode],factor:profile.speed,score:0,wave:0,maxPack:0,bullets:[],playerShots:[],fireDelay:0,fireInputs:new Set(),shotsFired:0,terrain:[{l:-1000,u:610,a:0,b:0}],terrainEnd:610,terrainHeight:0,
   particles:[],ghosts:[],bridges:[],gems:0,kills:0,monsters:[],pickups:[],traps:[],holes:[],rand:rng(Date.now()),lastHint:'',speed:config.base,slow:0};
@@ -83,7 +83,6 @@ function burst(x,y,color,n=8,speed=68){
 function jump(){
  if(state!=='play')return;
  const r=run;
- r.dash=0;
  const first=r.ground||r.hang>0;
  if(!first&&r.jumps>=2){r.buffer=.17;return}
  r.buffer=0;r.hang=0;r.jumps=first?1:2;r.ground=false;r.vy=first?285:252;r.h+=.6;
@@ -91,18 +90,11 @@ function jump(){
  burst(r.d,r.h,first?'#9bdbff':'#61fff8',first?6:13);
  sound.play(first?'jump':'double')
 }
-function dash(){
- if(state!=='play')return;
- const r=run;
- if(r.cool>0){r.dashBuffer=.15;return}
- r.dashBuffer=0;r.cool=r.config.cool;r.dash=.34;r.vy=0;r.h=max(groundAt(r,r.d)+1,r.h);r.ghosts=[];r.ground=false;
- burst(r.d,r.h+13,'#63f3ff',16,88);sound.play('dash')
-}
 function hit(fall){
  const r=run;
- if(r.immune>0||r.fever>0||r.dash>0)return;
+ if(r.immune>0||r.fever>0)return;
  if(r.shield){
-  r.shield=false;tell('护盾挡住了！',1.12,'#93fbff');burst(r.d,r.h+13,'#6bfaff',15);sound.play('dash')
+  r.shield=false;tell('护盾挡住了！',1.12,'#93fbff');burst(r.d,r.h+13,'#6bfaff',15);sound.play('shield')
  }else{
   r.hp--;r.shake=.19;r.flash=.24;r.slow=.16;
   burst(r.d,r.h+14,'#ff3e60',17,105);
@@ -127,7 +119,7 @@ function pickup(o){
   if(!r.fever)r.energy+=amount;
   if(amount>1)tell('金币  +3',.8,'#ffdf64');
   if(r.energy>=r.config.goal){
-   r.fever=r.config.fever;r.energy=0;r.cool=0;
+   r.fever=r.config.fever;r.energy=0;
    tell('闪电模式！  无敌吸金',1.6,'#ffe351');sound.play('power');burst(r.d,r.h+15,'#fff140',22,120)
   }else sound.play('coin');
   burst(o.x,o.y,'#ffce30',5,46)
@@ -139,8 +131,7 @@ function tick(dt){
  r.time+=dt;
  r.fireDelay=max(0,r.fireDelay-dt);
  if(r.fireInputs.size && r.fireDelay===0) fireShot();
- for(const k of ['buffer','hang','cool','immune','dash','dashBuffer','kick','flash','shake','note','stageFade','fever'])r[k]=max(0,r[k]-dt);
- if(r.dashBuffer>0&&r.cool<=0)dash();
+ for(const k of ['buffer','hang','immune','kick','flash','shake','note','stageFade','fever'])r[k]=max(0,r[k]-dt);
  const v=pace(r.d,r.mode);
  // Hold a consistent jump arc around the springboards, even during a coin rush.
  let boost=1;
@@ -151,7 +142,7 @@ function tick(dt){
    boost=min(boost,1+.18*clamp(outside/(.32*v),0,1))
   }
  }
- r.speed=v*r.factor*(r.dash?1.92:boost);
+ r.speed=v*r.factor*boost;
  const was=r.d;
  const wasH=r.h;
  const oldGround=groundAt(r,was);
@@ -159,39 +150,33 @@ function tick(dt){
  r.score+=(r.d-was)*r.factor*[1,1.4,1.9,2.5][r.mode]/10;
  fillTrack(r);
  const hole=r.holes.find(o=>r.d>o.left+4&&r.d<o.right-4);
- const immune=r.fever>0||r.dash>0||r.immune>0;
+ const immune=r.fever>0||r.immune>0;
  if(hole&&immune)hole.safe=true;
  const roof=groundAt(r,r.d);
- if(r.dash){r.h=max(r.h,roof+1)}
- if(r.dash<=0){
-  const below=hole&&!hole.safe;
-  // One-way ledges only catch the player on descent from above.
-  const ledge=r.bridges.find(b=>r.d>=b.left-3&&r.d<=b.right+3&&r.h>=b.y);
-  const surface=ledge?ledge.y:roof,oldH=r.h;
-  if(r.ground&&abs(surface-oldGround)<9&&!below)r.h=surface;
-  r.vy-=660*dt;
-  r.h+=r.vy*dt;
-  if(!below&&r.h<=surface){
-   if((oldH<surface-9||surface-oldGround>10)&&oldH<surface-7&&!immune){
-    hit(false);if(state!=='play')return
-   }else{
-    if(!r.ground&&r.vy<-128)burst(r.d,surface+1,'#9a8ef3',6,44);
-    r.h=surface;r.vy=0;r.jumps=0;r.ground=true;r.hang=.16;
-    if(r.buffer>0)jump()
-   }
+ const below=hole&&!hole.safe;
+ // One-way ledges only catch the player on descent from above.
+ const ledge=r.bridges.find(b=>r.d>=b.left-3&&r.d<=b.right+3&&r.h>=b.y);
+ const surface=ledge?ledge.y:roof,oldH=r.h;
+ if(r.ground&&abs(surface-oldGround)<9&&!below)r.h=surface;
+ r.vy-=660*dt;
+ r.h+=r.vy*dt;
+ if(!below&&r.h<=surface){
+  if((oldH<surface-9||surface-oldGround>10)&&oldH<surface-7&&!immune){
+   hit(false);if(state!=='play')return
   }else{
-   r.ground=false;
-   if(r.h<roof-25&&below){hole.safe=true;hit(true);if(state!=='play')return}
-
+   if(!r.ground&&r.vy<-128)burst(r.d,surface+1,'#9a8ef3',6,44);
+   r.h=surface;r.vy=0;r.jumps=0;r.ground=true;r.hang=.16;
+   if(r.buffer>0)jump()
   }
- }else if(r.dash<dt+.00001&&r.buffer>0){
-  r.dash=0;jump()
+ }else{
+  r.ground=false;
+  if(r.h<roof-25&&below){hole.safe=true;hit(true);if(state!=='play')return}
  }
  for(let o of r.traps){
   if(o.spent||abs(o.x-r.d)>14)continue;
   if(o.kind==='pad'){
    const floor=groundAt(r,o.x);
-   if(r.h<floor+9&&r.vy<=0&&!r.dash){
+   if(r.h<floor+9&&r.vy<=0){
     r.vy=405;r.h=floor+6;r.jumps=1;r.hang=0;r.ground=false;o.spent=true;r.kick=.31;
     burst(r.d,r.h,'#62fff4',14);sound.play('double')
    }
@@ -203,7 +188,7 @@ function tick(dt){
  for(const b of r.bullets){
   b.x+=b.vx*dt;b.life-=dt;
   if(abs(b.x-r.d)<10&&r.h+26>b.y-2&&r.h+2<b.y+3){
-   b.life=0;if(!r.immune&&!r.dash&&!r.fever){hit(false);if(state!=='play')return}
+   b.life=0;if(!r.immune&&!r.fever){hit(false);if(state!=='play')return}
   }
   if(b.y<groundAt(r,b.x))b.life=0
  }
@@ -214,7 +199,7 @@ function tick(dt){
   if(o.dead)continue;
   if(abs(o.x-r.d)>=o.w+7)continue;
   const top=o.h+o.height;
-  if(r.dash||r.fever){
+  if(r.fever){
    if(r.h+28>o.h&&r.h<top)defeat(o);
   }else if(r.vy<0&&wasH>=top-5&&r.h<=top+2&&r.h>o.h+4){
    defeat(o,true)
@@ -232,10 +217,10 @@ function tick(dt){
  }
  if(!still){
   if(r.ground&&floor(r.d/8)>floor(was/8))particle(r.d-8,r.h+1,-9,18,'#9383c9',.18,2);
-  if(r.dash||r.fever){
+  if(r.fever){
    if(floor(r.d/6)>floor(was/6)){
     r.ghosts.push({d:r.d,h:r.h,t:r.time});
-    particle(r.d-8,r.h+Math.random()*31,-81,4,r.fever?'#ffdb4d':'#85fcff',.28,3,0)
+    particle(r.d-8,r.h+Math.random()*31,-81,4,'#ffdb4d',.28,3,0)
    }
   }
  }
@@ -278,7 +263,7 @@ function drawRun(){
  }
  for(const s of r.ghosts){
   ctx.globalAlpha=max(0,.38-2.1*(t-s.t));
-  cat(ctx,sx(s.d),F-s.h,1,profile.skin,t,'dash',pos*.18,r.vy)
+  cat(ctx,sx(s.d),F-s.h,1,profile.skin,t,'fever',pos*.18,r.vy)
  }
  ctx.globalAlpha=1;
  const y=round(F-r.h);
@@ -300,11 +285,11 @@ function drawRun(){
  if(r.immune&&floor(r.immune*9)%2===0)ctx.globalAlpha=.56;
  if(r.ground)box(ctx,X-12,y-1,24,2,'#17143b');
  glow(ctx,X,y-18,25,'#f497c149');
- if(r.kick&&!r.dash&&!r.ground&&!still){
+ if(r.kick&&!r.ground&&!still){
   ctx.save();ctx.translate(X,y-16);
   ctx.rotate(-TAU*round(r.kick/.31*16)/16);
   cat(ctx,0,16,1,profile.skin,t,'air',pos*.174,r.vy);ctx.restore()
- }else cat(ctx,X,y,1,profile.skin,t,r.dash?'dash':!r.ground?'air':'run',pos*.174,r.vy);
+ }else cat(ctx,X,y,1,profile.skin,t,r.fever?'fever':!r.ground?'air':'run',pos*.174,r.vy);
  ctx.globalAlpha=1;ctx.restore();
  if(r.flash)box(ctx,0,0,W,H,'rgba(255,53,80,'+r.flash*.8+')');
  if(r.stageFade&&!still)box(ctx,0,0,W,H,'rgba(255,210,240,'+r.stageFade*.52+')')
