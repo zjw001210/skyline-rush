@@ -1,0 +1,31 @@
+{
+  "name": "天际疾跑 · 怪物挑战",
+  "short_name": "天际疾跑",
+  "description": "像素城市屋顶跑酷游戏，支持多档难度、移动怪物、自定义跑速与金币射击。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#121033",
+  "theme_color": "#181444",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
