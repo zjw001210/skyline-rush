@@ -230,25 +230,26 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 #levels .columnLabels{font-size:11px}
 @media(max-width:600px){#enemyList{grid-template-columns:1fr 1fr}.enemy{display:block;text-align:center;font-size:13px}.enemy canvas{margin:0 auto;width:64px}.enemy span{text-align:center;font-size:11px}}
 @media(max-height:560px) and (orientation:landscape){#enemyList{grid-template-columns:repeat(4,1fr);gap:5px;margin:5px 0}.enemy canvas{width:52px}.enemy{font-size:12px;padding:0}.enemy span{font-size:10px}#enemies{width:min(740px,94vw)}#enemies h1{font-size:20px}.speedSettings{margin:7px 0;padding-top:7px}.speedSettings input{height:25px}.speedSettings output{font-size:16px}.speedSettings label{font-size:13px}#levels{padding:12px 20px}#modeOptions button{min-height:44px}#levels h1{font-size:21px;margin-bottom:6px}#modeOptions{gap:7px;margin:7px 0}#rest{padding-block:13px}#rest h1{font-size:21px;margin-bottom:6px}#rest .block{margin-top:9px;min-height:35px}}
-#attackControls{position:absolute;bottom:var(--bot);right:var(--right);display:flex;align-items:flex-end;gap:10px}
-#attackControls #jump{position:relative;inset:auto}
-#shoot{display:grid;place-content:center;justify-items:center;gap:3px;min-width:90px;min-height:60px;padding:6px 11px;--bg:#16394b;--outline:#79ffe0;--shade:#0b2637;--cut:7px;--line:3px;color:#c9fff2;font-size:15px;letter-spacing:0}
+#leftControls{position:absolute;bottom:var(--bot);left:var(--left);display:flex;flex-direction:column;align-items:stretch;gap:clamp(7px,1.1vmin,11px);pointer-events:none;z-index:2}
+#leftControls #dash{position:relative;inset:auto}
+#shoot{pointer-events:auto;display:grid;place-content:center;justify-items:center;gap:3px;width:100%;min-width:0;min-height:clamp(60px,8.2vmin,86px);padding:6px 10px;--bg:#16394b;--outline:#79ffe0;--shade:#0b2637;--cut:7px;--line:3px;color:#c9fff2;font-size:15px;letter-spacing:0}
 #shoot svg{width:34px;height:19px}
 #shoot .shotCount{font:700 12px/1.1 ui-monospace,Menlo,monospace;color:#ffe381}
 #shoot.empty{--bg:#272341;--outline:#8b7fa9;color:#dbd2ed}
 #shoot:active{transform:translateY(2px)}
 @media(pointer:coarse),(max-width:720px){
- #attackControls{gap:8px}
- #shoot{min-width:58px;min-height:60px;padding:5px 9px;font-size:14px}
- #playHint{bottom:calc(var(--bot) + 89px);max-width:82vw;line-height:1.3}
+ #leftControls{gap:8px}
+ #shoot{min-height:60px;padding:5px 6px;font-size:14px}
+ #playHint{bottom:calc(var(--bot) + 1.2em);max-width:44vw;line-height:1.4}
  #guide{gap:4vw}
 }
 @media(max-width:600px){#guide .touchDouble{display:none!important}}
 @media(max-height:560px) and (orientation:landscape){
- #shoot{min-height:49px;min-width:64px;padding:4px 8px;gap:1px;font-size:12px}
+ #leftControls{gap:6px}
+ #shoot{min-height:49px;padding:4px 6px;gap:1px;font-size:12px}
  #shoot svg{width:25px;height:14px}
  #shoot .shotCount{font-size:10px}
- #playHint{bottom:calc(var(--bot) + 1.4%);max-width:40vw}
+ #playHint{bottom:calc(var(--bot) + 1.4%);max-width:44vw}
 }
 </style>
 </head>
@@ -287,11 +288,11 @@ svg{shape-rendering:crispEdges;fill:currentColor}
  <span class="touchTip onlyTouch"><svg data-icon="shoot"></svg>射击</span>
 </div>
 <div id="notice" role="status" class="chip live"></div>
-<button id="dash" class="chip live" aria-label="冲刺" aria-keyshortcuts="D ArrowRight" title="鼠标右键、→ 或 D 冲刺"><svg data-icon="dash"></svg><span>冲刺</span></button>
-<div id="attackControls" class="live">
+<div id="leftControls" class="live">
+ <button id="dash" class="chip" aria-label="冲刺" aria-keyshortcuts="D ArrowRight" title="鼠标右键、→ 或 D 冲刺"><svg data-icon="dash"></svg><span>冲刺</span></button>
  <button id="shoot" class="chip" aria-label="射击" aria-keyshortcuts="Shift" title="Shift 射击，长按连发，每发 1 金币"><svg data-icon="shoot"></svg><span>射击</span><small class="shotCount" id="shotCount">0 发</small></button>
- <button id="jump" class="chip live onlyTouch" aria-label="跳跃"><svg data-icon="double"></svg>跳跃</button>
 </div>
+<button id="jump" class="chip live onlyTouch" aria-label="跳跃"><svg data-icon="double"></svg>跳跃</button>
 <div id="playHint" class="live"></div>
 <div id="veil" hidden>
  <section class="panel" role="dialog" aria-modal="true" id="help" hidden>
@@ -299,8 +300,8 @@ svg{shape-rendering:crispEdges;fill:currentColor}
   <h1>怎么玩</h1>
   <div class="how">
    <b>跳跃</b><span>轻触或按空格，跟着金币跳过缺口和路障。空中还能再跳一次。</span>
-   <b>冲刺</b><span>鼠标右键、→ 或 D 都可冲刺。Mac 也可按住 Control 单击，手机点左下角。</span>
-   <b>射击</b><span>按 Shift 或点射击键，长按连发。每发花本局 1 枚金币，跳起可射中空中怪物。剩余金币可用于换装。</span>
+   <b>冲刺</b><span>鼠标右键、→ 或 D 都可冲刺。Mac 也可按住 Control 单击，手机点左下角冲刺键。</span>
+   <b>射击</b><span>按 Shift 或点左下角射击键，长按连发。每发花本局 1 枚金币，跳起可射中空中怪物。剩余金币可用于换装。</span>
    <b>踩踏</b><span>落到怪物头上可以反弹。随机怪群会巡逻、追击、弹射和俯冲，留意蓄力预警。</span>
    <b>积分</b><span>跑动距离 × 难度倍率 × 当前速度。暂停时可以调速，仅影响之后的积分。</span>
    <b>闪电模式</b><span>金币攒满能量条后，自动开启短暂无敌并吸金。各难度分别计分。</span>
