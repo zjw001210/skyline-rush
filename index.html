@@ -70,12 +70,14 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 #distance .num{height:1em}#distance b{font-size:.72em}
 #notice{position:absolute;left:50%;top:max(calc(var(--top) + var(--btn) + 18px),17%);transform:translateX(-50%);text-align:center;white-space:nowrap;transition:opacity .2s;pointer-events:none}
 .chip{--bg:#1a1440ed;--outline:#a39afa;padding:.61em 1.06em .73em;font-size:clamp(15px,2.24vmin,23px);letter-spacing:.05em}
-#dash,#jump{position:absolute;bottom:var(--bot);pointer-events:auto;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.24em;letter-spacing:.07em;font-size:clamp(14px,1.88vmin,22px);font-weight:800;color:#d8fffe;width:5.4em;height:4.45em;--bg:#183869ef;--outline:#6de1ff;--cut:.58em;--line:3px;--shade:#162247}
-#dash{left:var(--left)}
+#shoot,#jump{position:absolute;bottom:var(--bot);pointer-events:auto;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.22em;letter-spacing:.06em;font-size:clamp(14px,1.88vmin,22px);font-weight:800;width:5.8em;height:4.7em;--cut:.58em;--line:3px}
+#shoot{left:var(--left);--bg:#16394b;--outline:#79ffe0;--shade:#0b2637;color:#c9fff2}
+#shoot svg{width:2.05em;height:1.15em}
+#shoot .shotCount{font:700 .78em/1.1 ui-monospace,Menlo,monospace;color:#ffe381}
+#shoot.empty{--bg:#272341;--outline:#8b7fa9;color:#dbd2ed}
 #jump{right:var(--right);--bg:#4f367d;--outline:#ffc873;--shade:#241e58;color:#ffdf76}
-#dash svg,#jump svg{height:1.2em;width:2em}
-#dash.cool{--outline:#766ca2;--bg:#251e44;color:#c0add8}
-#dash:active,#jump:active{transform:translateY(3px)}
+#jump svg{height:1.2em;width:2em}
+#shoot:active,#jump:active{transform:translateY(3px)}
 #playHint{position:absolute;bottom:calc(var(--bot) + 2.2%);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(15px,2.1vmin,23px);text-shadow:0 2px 0 #131036;letter-spacing:.05em;pointer-events:none}
 #veil{position:absolute;inset:0;background:#100b37a8;display:grid;place-items:center;padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));z-index:5;overflow:auto;touch-action:pan-y}
 .panel{--bg:linear-gradient(180deg,#312568,#1d1948 65%);--outline:#a39bf9;--shade:#100d36;--cut:12px;--line:3px;filter:drop-shadow(0 0 12px #160e39) drop-shadow(0 6px #120c36);width:min(420px,100%);padding:30px;text-align:center;animation:pop .18s ease-out}
@@ -109,7 +111,7 @@ svg{shape-rendering:crispEdges;fill:currentColor}
  .onlyDesktop{display:none!important}.onlyTouch{display:flex!important}
  #game:not(.playing) .onlyTouch.live,#game.playing .onlyTouch.lobby,#game.modal .onlyTouch.live,#game.modal .onlyTouch.lobby{display:none!important}
  #guide{font-size:clamp(14px,3.4vw,18px);gap:6vw}
- #dash,#jump{height:5em;width:5.65em}
+ #shoot,#jump{height:5.1em;width:5.9em}
  #playHint{font-size:14px;max-width:48vw;text-align:center;white-space:normal;line-height:1.6;bottom:calc(var(--bot) + 1.2em)}
  .stat .label{font-size:.85em}
 }
@@ -141,7 +143,7 @@ svg{shape-rendering:crispEdges;fill:currentColor}
  #hero{top:10.6%;width:min(52vw,100vh)}
  #startBox{top:49.5%}#start{font-size:clamp(15px,4.4vh,25px)}
  #guide{bottom:calc(var(--bot) + 1.6%);font-size:clamp(12px,3.6vh,17px)}
- #dash,#jump{height:4.4em;font-size:clamp(12px,3.15vh,16px);width:5.4em}
+ #shoot,#jump{width:clamp(100px,24.5vh,138px);height:clamp(78px,20.5vh,112px);font-size:clamp(15px,3.8vh,20px);gap:.18em}
  .panel{padding:16px 24px}.panel h1{margin:0 0 10px;font-size:23px}
  #help{width:min(550px,100%)}#help .how{font-size:14px;gap:9px 15px;margin-bottom:10px}
  .panel .block{min-height:42px;font-size:16px;padding:9px 10px 12px;margin-top:10px}
@@ -167,11 +169,11 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 }
 @media (pointer:coarse) and (orientation:landscape){
  #game{--btn:clamp(40px,9.7vh,54px)}
- #dash,#jump{height:clamp(53px,14vh,78px);width:clamp(66px,19vh,100px)}
+ #shoot,#jump{width:clamp(106px,25vh,148px);height:clamp(82px,21vh,118px);font-size:clamp(16px,3.9vh,21px);gap:.18em}
  #guide{font-size:clamp(13px,3.6vh,20px)}
 }
-@media(max-width:400px){
- #dash,#jump{width:19vw;height:min(18vw,68px)}
+@media(max-width:400px) and (orientation:portrait){
+ #shoot,#jump{width:21vw;height:min(19.5vw,74px)}
  #playHint{font-size:13px}
 }
 @media (max-height:380px){
@@ -179,9 +181,8 @@ svg{shape-rendering:crispEdges;fill:currentColor}
  #help .how{gap:7px 12px;line-height:1.4;font-size:13px}
  #help h1{font-size:20px}#help{padding-block:11px}
 }
-@media (pointer:fine) and (min-width:721px){
- #dash{width:7.2em;height:4.12em}
- #dash span{white-space:nowrap;font-size:.91em;letter-spacing:.02em}
+@media (pointer:fine) and (orientation:landscape) and (min-height:561px){
+ #shoot{width:clamp(112px,15vmin,156px);height:clamp(80px,10.8vmin,112px);font-size:clamp(16px,2.05vmin,22px)}
 }
 @supports (height:100dvh){
  @media (orientation:landscape) and (min-aspect-ratio:13/10){
@@ -230,25 +231,12 @@ svg{shape-rendering:crispEdges;fill:currentColor}
 #levels .columnLabels{font-size:11px}
 @media(max-width:600px){#enemyList{grid-template-columns:1fr 1fr}.enemy{display:block;text-align:center;font-size:13px}.enemy canvas{margin:0 auto;width:64px}.enemy span{text-align:center;font-size:11px}}
 @media(max-height:560px) and (orientation:landscape){#enemyList{grid-template-columns:repeat(4,1fr);gap:5px;margin:5px 0}.enemy canvas{width:52px}.enemy{font-size:12px;padding:0}.enemy span{font-size:10px}#enemies{width:min(740px,94vw)}#enemies h1{font-size:20px}.speedSettings{margin:7px 0;padding-top:7px}.speedSettings input{height:25px}.speedSettings output{font-size:16px}.speedSettings label{font-size:13px}#levels{padding:12px 20px}#modeOptions button{min-height:44px}#levels h1{font-size:21px;margin-bottom:6px}#modeOptions{gap:7px;margin:7px 0}#rest{padding-block:13px}#rest h1{font-size:21px;margin-bottom:6px}#rest .block{margin-top:9px;min-height:35px}}
-#leftControls{position:absolute;bottom:var(--bot);left:var(--left);display:flex;flex-direction:column;align-items:stretch;gap:clamp(7px,1.1vmin,11px);pointer-events:none;z-index:2}
-#leftControls #dash{position:relative;inset:auto}
-#shoot{pointer-events:auto;display:grid;place-content:center;justify-items:center;gap:3px;width:100%;min-width:0;min-height:clamp(60px,8.2vmin,86px);padding:6px 10px;--bg:#16394b;--outline:#79ffe0;--shade:#0b2637;--cut:7px;--line:3px;color:#c9fff2;font-size:15px;letter-spacing:0}
-#shoot svg{width:34px;height:19px}
-#shoot .shotCount{font:700 12px/1.1 ui-monospace,Menlo,monospace;color:#ffe381}
-#shoot.empty{--bg:#272341;--outline:#8b7fa9;color:#dbd2ed}
-#shoot:active{transform:translateY(2px)}
 @media(pointer:coarse),(max-width:720px){
- #leftControls{gap:8px}
- #shoot{min-height:60px;padding:5px 6px;font-size:14px}
  #playHint{bottom:calc(var(--bot) + 1.2em);max-width:44vw;line-height:1.4}
  #guide{gap:4vw}
 }
 @media(max-width:600px){#guide .touchDouble{display:none!important}}
 @media(max-height:560px) and (orientation:landscape){
- #leftControls{gap:6px}
- #shoot{min-height:49px;padding:4px 6px;gap:1px;font-size:12px}
- #shoot svg{width:25px;height:14px}
- #shoot .shotCount{font-size:10px}
  #playHint{bottom:calc(var(--bot) + 1.4%);max-width:44vw}
 }
 </style>
@@ -284,14 +272,10 @@ svg{shape-rendering:crispEdges;fill:currentColor}
  <span class="hotkey onlyDesktop"><span class="key">Shift</span>射击</span>
  <span class="touchTip onlyTouch"><svg data-icon="tap"></svg>轻触跳跃</span>
  <span class="touchTip onlyTouch touchDouble"><svg data-icon="double"></svg>再点二段跳</span>
- <span class="touchTip onlyTouch"><svg data-icon="dash"></svg>冲刺</span>
  <span class="touchTip onlyTouch"><svg data-icon="shoot"></svg>射击</span>
 </div>
 <div id="notice" role="status" class="chip live"></div>
-<div id="leftControls" class="live">
- <button id="dash" class="chip" aria-label="冲刺" aria-keyshortcuts="D ArrowRight" title="鼠标右键、→ 或 D 冲刺"><svg data-icon="dash"></svg><span>冲刺</span></button>
- <button id="shoot" class="chip" aria-label="射击" aria-keyshortcuts="Shift" title="Shift 射击，长按连发，每发 1 金币"><svg data-icon="shoot"></svg><span>射击</span><small class="shotCount" id="shotCount">0 发</small></button>
-</div>
+<button id="shoot" class="chip live" aria-label="射击" aria-keyshortcuts="Shift" title="Shift 射击，长按连发，每发 1 金币"><svg data-icon="shoot"></svg><span>射击</span><small class="shotCount" id="shotCount">0 发</small></button>
 <button id="jump" class="chip live onlyTouch" aria-label="跳跃"><svg data-icon="double"></svg>跳跃</button>
 <div id="playHint" class="live"></div>
 <div id="veil" hidden>
@@ -300,7 +284,7 @@ svg{shape-rendering:crispEdges;fill:currentColor}
   <h1>怎么玩</h1>
   <div class="how">
    <b>跳跃</b><span>轻触或按空格，跟着金币跳过缺口和路障。空中还能再跳一次。</span>
-   <b>冲刺</b><span>鼠标右键、→ 或 D 都可冲刺。Mac 也可按住 Control 单击，手机点左下角冲刺键。</span>
+   <b class="onlyDesktop">冲刺</b><span class="onlyDesktop">鼠标右键、→ 或 D 都可冲刺。Mac 也可按住 Control 单击。</span>
    <b>射击</b><span>按 Shift 或点左下角射击键，长按连发。每发花本局 1 枚金币，跳起可射中空中怪物。剩余金币可用于换装。</span>
    <b>踩踏</b><span>落到怪物头上可以反弹。随机怪群会巡逻、追击、弹射和俯冲，留意蓄力预警。</span>
    <b>积分</b><span>跑动距离 × 难度倍率 × 当前速度。暂停时可以调速，仅影响之后的积分。</span>
@@ -963,8 +947,77 @@ function resize(){
 resize();stats();
 
 const sound = (() => {
-  let ctx, fx, out, noise, band, timer, nextBeat, step = 0;
+  let ctx, fx, out, noise, band, timer, nextBeat, step = 0, keeper;
   let enabled = true, requested = false, streak = 0, lastCoin = -1;
+  let tailUntil = 0, tailTimer = null;
+  const isIOS = typeof navigator !== 'undefined' && (
+    /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+  function clearTail() {
+    if (tailTimer) { clearTimeout(tailTimer); tailTimer = null; }
+  }
+  function ensureKeeper() {
+    if (keeper || !isIOS || typeof window === 'undefined' || typeof window.Audio !== 'function') return keeper;
+    try {
+      const n = 8000, bytes = new Uint8Array(44 + n);
+      const view = new DataView(bytes.buffer);
+      const str = (off, s) => { for (let i = 0; i < s.length; i++) bytes[off + i] = s.charCodeAt(i); };
+      str(0, 'RIFF'); view.setUint32(4, 36 + n, true); str(8, 'WAVE');
+      str(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true); view.setUint32(24, 8000, true); view.setUint32(28, 8000, true);
+      view.setUint16(32, 1, true); view.setUint16(34, 8, true);
+      str(36, 'data'); view.setUint32(40, n, true);
+      bytes.fill(0x80, 44);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      const el = new window.Audio('data:audio/wav;base64,' + btoa(bin));
+      el.loop = true;
+      el.playsInline = true;
+      el.setAttribute('playsinline', '');
+      el.preload = 'auto';
+      keeper = el;
+    } catch (_) { keeper = null; }
+    return keeper;
+  }
+  function syncSession(fromGesture = false) {
+    let nativeOk = false;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.audioSession && !/Version\/16\.|OS 16_/.test(navigator.userAgent || '')) {
+        const want = enabled ? 'playback' : 'ambient';
+        if (navigator.audioSession.type !== want) navigator.audioSession.type = want;
+        if (navigator.audioSession.type === want) nativeOk = true;
+      }
+    } catch (_) {}
+    if (nativeOk) {
+      clearTail();
+      tailUntil = 0;
+      if (keeper && !keeper.paused) keeper.pause();
+      return;
+    }
+    const el = ensureKeeper();
+    if (!el) return;
+    const hidden = typeof document !== 'undefined' && document.hidden;
+    if (!enabled || hidden) {
+      clearTail();
+      tailUntil = 0;
+      if (!el.paused) el.pause();
+      return;
+    }
+    if (fromGesture) tailUntil = Math.max(tailUntil, Date.now() + 900);
+    const keepTail = !requested && Date.now() < tailUntil;
+    if (requested || fromGesture || keepTail) {
+      if (el.paused && (fromGesture || requested)) el.play().catch(() => {});
+      clearTail();
+      if (!requested && !el.paused) {
+        const wait = Math.max(50, tailUntil - Date.now() + 30);
+        tailTimer = setTimeout(() => { tailTimer = null; syncSession(); }, wait);
+      }
+    } else {
+      clearTail();
+      if (!el.paused) el.pause();
+    }
+  }
   const hz = m => 440 * 2 ** ((m - 69) / 12);
   const beat = 60 / 116 / 4;
   const chords = [
@@ -1048,6 +1101,7 @@ const sound = (() => {
     }
   }
   function syncMusic() {
+    syncSession();
     if (!ctx) return;
     if (enabled && requested) {
       if (band) return;
@@ -1065,6 +1119,7 @@ const sound = (() => {
   }
   function unlock() {
     try {
+      syncSession(true);
       if (!ctx) {
         const Audio = window.AudioContext || window.webkitAudioContext;
         if (!Audio) return;
@@ -1090,6 +1145,14 @@ const sound = (() => {
   }
   function play(name) {
     if (!enabled || !ctx) return;
+    if (ctx.state !== 'running') {
+      syncSession();
+      ctx.resume().catch(() => {});
+    }
+    if (!requested && keeper && !keeper.paused) {
+      tailUntil = Math.max(tailUntil, Date.now() + 1000);
+      syncSession();
+    }
     const t = ctx.currentTime;
     const run = (notes, gap, duration = .19) => notes.forEach((m, i) => {
       note(fx, t + i * gap, m, duration, .124);
@@ -1119,14 +1182,25 @@ const sound = (() => {
       case 'record': run([69, 72, 76, 81, 79, 84], .106, .39); break;
     }
   }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => syncSession());
+  }
   return {
     unlock, play,
     setEnabled(on) {
       enabled = !!on;
       if (ctx) fx.gain.setTargetAtTime(enabled ? .8 : 0, ctx.currentTime, .01);
+      syncSession(enabled);
       syncMusic();
     },
-    music(on) { requested = !!on; syncMusic(); }
+    music(on) {
+      const was = requested;
+      requested = !!on;
+      if (was && !requested && enabled && keeper && !keeper.paused) {
+        tailUntil = Math.max(tailUntil, Date.now() + 1000);
+      }
+      syncMusic();
+    }
   };
 })();
 
@@ -1808,9 +1882,7 @@ function statusBar(){
  }
  $('charge').style.width=(100*(r.fever?r.fever/r.config.fever:r.energy/r.config.goal))+'%';
  $('charge').style.backgroundColor=r.fever?'#fff6a3':'#ffdb3c';
- const btn=$('dash'),label=r.cool? (ceil(r.cool*10)/10).toFixed(1)+'s':touch.matches?'冲刺':'D 冲刺';
- if(btn.lastElementChild.textContent!==label)btn.lastElementChild.textContent=label;
- btn.classList.toggle('cool',r.cool>0);
+
  if(!r.note)$('notice').style.opacity=0;
  let hint='';
  const tap=touch.matches?'轻触':'空格';
@@ -1900,15 +1972,16 @@ game.addEventListener('pointerdown',ev=>{
  if(ev.button!==0)return;
  const btn=ev.target.closest('button');
  if(state==='play'){
-  if(btn&&btn.id!=='jump'&&btn.id!=='dash'&&btn.id!=='shoot')return;
+  if(btn&&btn.id!=='jump'&&btn.id!=='shoot')return;
   ev.preventDefault();
+  if(profile.audio)sound.unlock();
   if(btn?.id==='shoot'){
    btn.setPointerCapture(ev.pointerId);
    pressFire(ev.pointerId);
-  }else if(btn?.id==='dash')dash();else jump()
+  }else jump()
  }else if(profile.audio&&btn)sound.unlock()
 },{passive:false});
-for(let key of ['jump','dash'])$(key).onclick=ev=>{if(ev.detail===0)(key==='jump'?jump:dash)()};
+$('jump').onclick=ev=>{if(ev.detail===0)jump()};
 $('shoot').onclick=ev=>{if(state==='play'&&ev.detail===0){pressFire('activate');releaseFire('activate')}};
 for(const name of ['pointerup','pointercancel','lostpointercapture']){
  $('shoot').addEventListener(name,ev=>releaseFire(ev.pointerId));

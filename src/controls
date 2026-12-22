@@ -72,9 +72,7 @@ function statusBar(){
  }
  $('charge').style.width=(100*(r.fever?r.fever/r.config.fever:r.energy/r.config.goal))+'%';
  $('charge').style.backgroundColor=r.fever?'#fff6a3':'#ffdb3c';
- const btn=$('dash'),label=r.cool? (ceil(r.cool*10)/10).toFixed(1)+'s':touch.matches?'冲刺':'D 冲刺';
- if(btn.lastElementChild.textContent!==label)btn.lastElementChild.textContent=label;
- btn.classList.toggle('cool',r.cool>0);
+
  if(!r.note)$('notice').style.opacity=0;
  let hint='';
  const tap=touch.matches?'轻触':'空格';
@@ -164,15 +162,16 @@ game.addEventListener('pointerdown',ev=>{
  if(ev.button!==0)return;
  const btn=ev.target.closest('button');
  if(state==='play'){
-  if(btn&&btn.id!=='jump'&&btn.id!=='dash'&&btn.id!=='shoot')return;
+  if(btn&&btn.id!=='jump'&&btn.id!=='shoot')return;
   ev.preventDefault();
+  if(profile.audio)sound.unlock();
   if(btn?.id==='shoot'){
    btn.setPointerCapture(ev.pointerId);
    pressFire(ev.pointerId);
-  }else if(btn?.id==='dash')dash();else jump()
+  }else jump()
  }else if(profile.audio&&btn)sound.unlock()
 },{passive:false});
-for(let key of ['jump','dash'])$(key).onclick=ev=>{if(ev.detail===0)(key==='jump'?jump:dash)()};
+$('jump').onclick=ev=>{if(ev.detail===0)jump()};
 $('shoot').onclick=ev=>{if(state==='play'&&ev.detail===0){pressFire('activate');releaseFire('activate')}};
 for(const name of ['pointerup','pointercancel','lostpointercapture']){
  $('shoot').addEventListener(name,ev=>releaseFire(ev.pointerId));

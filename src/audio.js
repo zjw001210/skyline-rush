@@ -1,6 +1,75 @@
 const sound = (() => {
-  let ctx, fx, out, noise, band, timer, nextBeat, step = 0;
+  let ctx, fx, out, noise, band, timer, nextBeat, step = 0, keeper;
   let enabled = true, requested = false, streak = 0, lastCoin = -1;
+  let tailUntil = 0, tailTimer = null;
+  const isIOS = typeof navigator !== 'undefined' && (
+    /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+  function clearTail() {
+    if (tailTimer) { clearTimeout(tailTimer); tailTimer = null; }
+  }
+  function ensureKeeper() {
+    if (keeper || !isIOS || typeof window === 'undefined' || typeof window.Audio !== 'function') return keeper;
+    try {
+      const n = 8000, bytes = new Uint8Array(44 + n);
+      const view = new DataView(bytes.buffer);
+      const str = (off, s) => { for (let i = 0; i < s.length; i++) bytes[off + i] = s.charCodeAt(i); };
+      str(0, 'RIFF'); view.setUint32(4, 36 + n, true); str(8, 'WAVE');
+      str(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true); view.setUint32(24, 8000, true); view.setUint32(28, 8000, true);
+      view.setUint16(32, 1, true); view.setUint16(34, 8, true);
+      str(36, 'data'); view.setUint32(40, n, true);
+      bytes.fill(0x80, 44);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      const el = new window.Audio('data:audio/wav;base64,' + btoa(bin));
+      el.loop = true;
+      el.playsInline = true;
+      el.setAttribute('playsinline', '');
+      el.preload = 'auto';
+      keeper = el;
+    } catch (_) { keeper = null; }
+    return keeper;
+  }
+  function syncSession(fromGesture = false) {
+    let nativeOk = false;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.audioSession && !/Version\/16\.|OS 16_/.test(navigator.userAgent || '')) {
+        const want = enabled ? 'playback' : 'ambient';
+        if (navigator.audioSession.type !== want) navigator.audioSession.type = want;
+        if (navigator.audioSession.type === want) nativeOk = true;
+      }
+    } catch (_) {}
+    if (nativeOk) {
+      clearTail();
+      tailUntil = 0;
+      if (keeper && !keeper.paused) keeper.pause();
+      return;
+    }
+    const el = ensureKeeper();
+    if (!el) return;
+    const hidden = typeof document !== 'undefined' && document.hidden;
+    if (!enabled || hidden) {
+      clearTail();
+      tailUntil = 0;
+      if (!el.paused) el.pause();
+      return;
+    }
+    if (fromGesture) tailUntil = Math.max(tailUntil, Date.now() + 900);
+    const keepTail = !requested && Date.now() < tailUntil;
+    if (requested || fromGesture || keepTail) {
+      if (el.paused && (fromGesture || requested)) el.play().catch(() => {});
+      clearTail();
+      if (!requested && !el.paused) {
+        const wait = Math.max(50, tailUntil - Date.now() + 30);
+        tailTimer = setTimeout(() => { tailTimer = null; syncSession(); }, wait);
+      }
+    } else {
+      clearTail();
+      if (!el.paused) el.pause();
+    }
+  }
   const hz = m => 440 * 2 ** ((m - 69) / 12);
   const beat = 60 / 116 / 4;
   const chords = [
@@ -84,6 +153,7 @@ const sound = (() => {
     }
   }
   function syncMusic() {
+    syncSession();
     if (!ctx) return;
     if (enabled && requested) {
       if (band) return;
@@ -101,6 +171,7 @@ const sound = (() => {
   }
   function unlock() {
     try {
+      syncSession(true);
       if (!ctx) {
         const Audio = window.AudioContext || window.webkitAudioContext;
         if (!Audio) return;
@@ -126,6 +197,14 @@ const sound = (() => {
   }
   function play(name) {
     if (!enabled || !ctx) return;
+    if (ctx.state !== 'running') {
+      syncSession();
+      ctx.resume().catch(() => {});
+    }
+    if (!requested && keeper && !keeper.paused) {
+      tailUntil = Math.max(tailUntil, Date.now() + 1000);
+      syncSession();
+    }
     const t = ctx.currentTime;
     const run = (notes, gap, duration = .19) => notes.forEach((m, i) => {
       note(fx, t + i * gap, m, duration, .124);
@@ -155,13 +234,24 @@ const sound = (() => {
       case 'record': run([69, 72, 76, 81, 79, 84], .106, .39); break;
     }
   }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => syncSession());
+  }
   return {
     unlock, play,
     setEnabled(on) {
       enabled = !!on;
       if (ctx) fx.gain.setTargetAtTime(enabled ? .8 : 0, ctx.currentTime, .01);
+      syncSession(enabled);
       syncMusic();
     },
-    music(on) { requested = !!on; syncMusic(); }
+    music(on) {
+      const was = requested;
+      requested = !!on;
+      if (was && !requested && enabled && keeper && !keeper.paused) {
+        tailUntil = Math.max(tailUntil, Date.now() + 1000);
+      }
+      syncMusic();
+    }
   };
 })();
